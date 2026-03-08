@@ -47,21 +47,7 @@ export default function Index() {
             <p className="mx-auto mb-10 max-w-xl text-lg text-primary-foreground/80">
               Scholarships, internships, competitions, fellowships and more — all in one place. Your gateway to global opportunities.
             </p>
-
-            <div className="mx-auto flex max-w-lg gap-2 rounded-full bg-primary-foreground/10 p-1.5 backdrop-blur-md border border-primary-foreground/10">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-foreground/60" />
-                <Input
-                  placeholder="Search opportunities..."
-                  className="h-11 rounded-full border-0 bg-transparent pl-10 text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-0"
-                />
-              </div>
-              <Link to="/opportunities">
-                <Button className="h-11 rounded-full px-6 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-                  Explore <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
+            <HeroFilters />
           </motion.div>
         </div>
       </section>

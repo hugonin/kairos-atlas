@@ -14,6 +14,7 @@ export default function Opportunities() {
   const [searchParams] = useSearchParams();
   const initialType = searchParams.get("type");
   const initialCountry = searchParams.get("country");
+  const initialEligibility = searchParams.get("eligibility");
   const initialQ = searchParams.get("q");
 
   const [search, setSearch] = useState(initialQ ?? "");
@@ -22,6 +23,7 @@ export default function Opportunities() {
     const f = { ...emptyFilters };
     if (initialType) f.types = [initialType as any];
     if (initialCountry) f.countries = [initialCountry];
+    if (initialEligibility) f.eligibility = [initialEligibility as any];
     return f;
   });
   const [showFilters, setShowFilters] = useState(false);

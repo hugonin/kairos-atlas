@@ -15,6 +15,7 @@ import OpportunityDetail from "./pages/OpportunityDetail";
 import SavedOpportunities from "./pages/SavedOpportunities";
 import OpportunityMatcher from "./pages/OpportunityMatcher";
 import Auth from "./pages/Auth";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();

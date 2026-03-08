@@ -1,6 +1,7 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useSaved } from "@/lib/saved-context";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,7 @@ export default function OpportunityDetail() {
   const { id } = useParams();
   const { toggleSave, isSaved } = useSaved();
   const { user } = useAuth();
+  const { t, localPath } = useI18n();
   const navigate = useNavigate();
 
   const { data: opp, isLoading } = useQuery({
@@ -35,8 +37,8 @@ export default function OpportunityDetail() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
-          <h2 className="mb-2 font-display text-xl font-bold">Opportunity not found</h2>
-          <Link to="/opportunities"><Button variant="outline">Back to opportunities</Button></Link>
+          <h2 className="mb-2 font-display text-xl font-bold">{t("opportunityNotFound")}</h2>
+          <Link to={localPath("/opportunities")}><Button variant="outline">{t("backToOpportunities")}</Button></Link>
         </div>
       </div>
     );
@@ -46,22 +48,22 @@ export default function OpportunityDetail() {
   const days = opp.deadline ? Math.ceil((new Date(opp.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
 
   const handleSave = () => {
-    if (!user) { navigate("/auth"); return; }
+    if (!user) { navigate(localPath("/auth")); return; }
     toggleSave(opp.id);
   };
 
   return (
     <div className="min-h-screen bg-background py-6">
       <div className="container max-w-4xl">
-        <Link to="/opportunities" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" /> Back to opportunities
+        <Link to={localPath("/opportunities")} className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="h-4 w-4" /> {t("backToOpportunities")}
         </Link>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <div className="rounded-xl border bg-card p-6 md:p-8">
             <div className="flex flex-wrap gap-2 mb-4">
-              {opp.opportunity_types.map((t) => (
-                <Badge key={t} variant="secondary">{t}</Badge>
+              {opp.opportunity_types.map((tp) => (
+                <Badge key={tp} variant="secondary">{tp}</Badge>
               ))}
               <Badge
                 className={opp.funding_type === "Fully Funded" ? "bg-success/10 text-success border-success/20" : opp.funding_type === "Paid" ? "bg-info/10 text-info border-info/20" : "bg-warning/10 text-warning border-warning/20"}
@@ -79,33 +81,33 @@ export default function OpportunityDetail() {
               {days !== null && (
                 <span className={`flex items-center gap-1 ${days <= 14 ? "text-destructive font-semibold" : ""}`}>
                   <Calendar className="h-4 w-4" />
-                  {days > 0 ? `${days} days left — ${new Date(opp.deadline!).toLocaleDateString()}` : "Expired"}
+                  {days > 0 ? `${days} ${t("daysLeft")} — ${new Date(opp.deadline!).toLocaleDateString()}` : t("expired")}
                 </span>
               )}
             </div>
 
             <div className="flex flex-wrap gap-3">
               <a href={opp.application_url ?? "#"} target="_blank" rel="noopener noreferrer">
-                <Button className="gap-2"><ExternalLink className="h-4 w-4" /> Apply Now</Button>
+                <Button className="gap-2"><ExternalLink className="h-4 w-4" /> {t("applyNow")}</Button>
               </a>
               <Button variant="outline" className="gap-2" onClick={handleSave}>
                 {saved ? <BookmarkCheck className="h-4 w-4 text-primary" /> : <Bookmark className="h-4 w-4" />}
-                {saved ? "Saved" : "Save"}
+                {saved ? t("saved") : t("save")}
               </Button>
-              <Button variant="outline" className="gap-2" onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link copied!"); }}>
-                <Share2 className="h-4 w-4" /> Share
+              <Button variant="outline" className="gap-2" onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success(t("linkCopied")); }}>
+                <Share2 className="h-4 w-4" /> {t("share")}
               </Button>
             </div>
           </div>
 
           <div className="mt-6 grid gap-6 md:grid-cols-3">
             <div className="md:col-span-2 space-y-6">
-              <Section icon={<ClipboardList className="h-5 w-5 text-primary" />} title="Description">
+              <Section icon={<ClipboardList className="h-5 w-5 text-primary" />} title={t("description")}>
                 <p className="text-sm leading-relaxed text-muted-foreground">{opp.description}</p>
               </Section>
 
               {opp.benefits && opp.benefits.length > 0 && (
-                <Section icon={<Gift className="h-5 w-5 text-success" />} title="Benefits">
+                <Section icon={<Gift className="h-5 w-5 text-success" />} title={t("benefits")}>
                   <ul className="space-y-2">
                     {opp.benefits.map((b, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -117,7 +119,7 @@ export default function OpportunityDetail() {
               )}
 
               {opp.requirements && opp.requirements.length > 0 && (
-                <Section icon={<AlertCircle className="h-5 w-5 text-warning" />} title="Requirements">
+                <Section icon={<AlertCircle className="h-5 w-5 text-warning" />} title={t("requirements")}>
                   <ul className="space-y-2">
                     {opp.requirements.map((r, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -129,7 +131,7 @@ export default function OpportunityDetail() {
               )}
 
               {opp.application_steps && opp.application_steps.length > 0 && (
-                <Section icon={<ClipboardList className="h-5 w-5 text-info" />} title="How to Apply">
+                <Section icon={<ClipboardList className="h-5 w-5 text-info" />} title={t("howToApply")}>
                   <ol className="space-y-3">
                     {opp.application_steps.map((s, i) => (
                       <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
@@ -144,14 +146,14 @@ export default function OpportunityDetail() {
 
             <div className="space-y-4">
               <div className="rounded-xl border bg-card p-5">
-                <h3 className="mb-3 font-display text-sm font-semibold text-foreground">Details</h3>
+                <h3 className="mb-3 font-display text-sm font-semibold text-foreground">{t("details")}</h3>
                 <dl className="space-y-3 text-sm">
-                  <Detail label="Country" value={opp.country} />
-                  <Detail label="Location" value={opp.location ?? "—"} />
-                  <Detail label="Eligibility" value={opp.eligibility.join(", ")} />
-                  <Detail label="Field of Study" value={opp.field_of_study.join(", ")} />
-                  <Detail label="Funding" value={opp.funding_type} />
-                  {opp.deadline && <Detail label="Deadline" value={new Date(opp.deadline).toLocaleDateString()} />}
+                  <Detail label={t("country")} value={opp.country} />
+                  <Detail label={t("location")} value={opp.location ?? "—"} />
+                  <Detail label={t("eligibility")} value={opp.eligibility.join(", ")} />
+                  <Detail label={t("fieldOfStudy")} value={opp.field_of_study.join(", ")} />
+                  <Detail label={t("funding")} value={opp.funding_type} />
+                  {opp.deadline && <Detail label={t("deadline")} value={new Date(opp.deadline).toLocaleDateString()} />}
                 </dl>
               </div>
             </div>

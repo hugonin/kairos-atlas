@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [signupSuccess, setSignupSuccess] = useState(false);
   const { signIn, signUp } = useAuth();
+  const { t, localPath } = useI18n();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -26,7 +28,7 @@ export default function Auth() {
     if (mode === "login") {
       const { error } = await signIn(email, password);
       if (error) setError(error.message);
-      else navigate("/");
+      else navigate(localPath("/"));
     } else {
       const { error } = await signUp(email, password, name);
       if (error) setError(error.message);
@@ -42,10 +44,10 @@ export default function Auth() {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-success/10">
             <Mail className="h-7 w-7 text-success" />
           </div>
-          <h2 className="mb-2 font-display text-xl font-bold text-foreground">Check your email</h2>
-          <p className="text-sm text-muted-foreground">We've sent a confirmation link to <strong>{email}</strong>. Click the link to activate your account.</p>
+          <h2 className="mb-2 font-display text-xl font-bold text-foreground">{t("checkEmail")}</h2>
+          <p className="text-sm text-muted-foreground">{t("confirmationSent")} <strong>{email}</strong>. {t("clickToActivate")}</p>
           <Button variant="outline" className="mt-6" onClick={() => { setSignupSuccess(false); setMode("login"); }}>
-            Back to login
+            {t("backToLogin")}
           </Button>
         </motion.div>
       </div>
@@ -56,33 +58,33 @@ export default function Auth() {
     <div className="flex min-h-[70vh] items-center justify-center px-4">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6">
+          <Link to={localPath("/")} className="inline-flex items-center gap-2 mb-6">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg gradient-primary">
               <span className="text-lg font-bold text-primary-foreground">K</span>
             </div>
             <span className="font-display text-xl font-bold text-foreground">Kairos Atlas</span>
           </Link>
           <h1 className="font-display text-2xl font-bold text-foreground">
-            {mode === "login" ? "Welcome back" : "Create your account"}
+            {mode === "login" ? t("welcomeBack") : t("createAccount")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {mode === "login" ? "Sign in to access your saved opportunities" : "Start discovering global opportunities"}
+            {mode === "login" ? t("signInAccess") : t("startDiscovering")}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border bg-card p-6">
           {mode === "signup" && (
             <div>
-              <Label className="mb-1.5 text-sm">Name</Label>
+              <Label className="mb-1.5 text-sm">{t("name")}</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} className="pl-9" />
+                <Input placeholder={t("yourName")} value={name} onChange={(e) => setName(e.target.value)} className="pl-9" />
               </div>
             </div>
           )}
 
           <div>
-            <Label className="mb-1.5 text-sm">Email</Label>
+            <Label className="mb-1.5 text-sm">{t("email")}</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="pl-9" required />
@@ -90,7 +92,7 @@ export default function Auth() {
           </div>
 
           <div>
-            <Label className="mb-1.5 text-sm">Password</Label>
+            <Label className="mb-1.5 text-sm">{t("password")}</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="pl-9" required minLength={6} />
@@ -101,13 +103,13 @@ export default function Auth() {
 
           <Button type="submit" className="w-full gap-2" disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-            {mode === "login" ? "Sign In" : "Create Account"}
+            {mode === "login" ? t("signIn") : t("createAccountBtn")}
           </Button>
 
           <p className="text-center text-sm text-muted-foreground">
-            {mode === "login" ? "Don't have an account? " : "Already have an account? "}
+            {mode === "login" ? t("noAccount") + " " : t("haveAccount") + " "}
             <button type="button" onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }} className="font-medium text-primary hover:underline">
-              {mode === "login" ? "Sign up" : "Sign in"}
+              {mode === "login" ? t("signUp") : t("signIn")}
             </button>
           </p>
         </form>

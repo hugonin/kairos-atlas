@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Calendar, MapPin, Bookmark, BookmarkCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Database } from "@/integrations/supabase/types";
 import { useSaved } from "@/lib/saved-context";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { motion } from "framer-motion";
 
 type Opportunity = Database["public"]["Tables"]["opportunities"]["Row"];
@@ -27,6 +27,7 @@ function fundingColor(type: string) {
 export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Opportunity; index?: number }) {
   const { toggleSave, isSaved } = useSaved();
   const { user } = useAuth();
+  const { t, localPath } = useI18n();
   const navigate = useNavigate();
   const saved = isSaved(opportunity.id);
   const days = daysUntil(opportunity.deadline);
@@ -34,7 +35,7 @@ export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Oppor
   const handleSave = (e: React.MouseEvent) => {
     e.preventDefault();
     if (!user) {
-      navigate("/auth");
+      navigate(localPath("/auth"));
       return;
     }
     toggleSave(opportunity.id);
@@ -55,7 +56,7 @@ export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Oppor
           {saved ? <BookmarkCheck className="h-5 w-5 text-primary" /> : <Bookmark className="h-5 w-5" />}
         </button>
 
-        <Link to={`/opportunities/${opportunity.id}`} className="block">
+        <Link to={localPath(`/opportunities/${opportunity.id}`)} className="block">
           <div className="mb-3 flex flex-wrap gap-1.5">
             {opportunity.opportunity_types.slice(0, 3).map((t) => (
               <Badge key={t} variant="secondary" className="text-xs font-medium">{t}</Badge>
@@ -78,7 +79,7 @@ export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Oppor
             {days !== null && (
               <span className={`flex items-center gap-1 ${days <= 14 ? "font-semibold text-destructive" : ""}`}>
                 <Calendar className="h-3.5 w-3.5" />
-                {days > 0 ? `${days} days left` : "Expired"}
+                {days > 0 ? `${days} ${t("daysLeft")}` : t("expired")}
               </span>
             )}
           </div>

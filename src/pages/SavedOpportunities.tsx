@@ -1,5 +1,6 @@
 import { useSaved } from "@/lib/saved-context";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { OpportunityCard } from "@/components/OpportunityCard";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 export default function SavedOpportunities() {
   const { savedIds, loading: savedLoading } = useSaved();
   const { user } = useAuth();
+  const { t, localPath } = useI18n();
 
   const { data: opportunities = [], isLoading } = useQuery({
     queryKey: ["opportunities", "saved", Array.from(savedIds)],
@@ -26,10 +28,10 @@ export default function SavedOpportunities() {
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
           <Bookmark className="mx-auto mb-4 h-12 w-12 text-muted-foreground/30" />
-          <h2 className="mb-2 font-display text-lg font-semibold text-foreground">Sign in to save opportunities</h2>
-          <p className="mb-6 text-sm text-muted-foreground">Create an account to save and track your favorite opportunities.</p>
-          <Link to="/auth">
-            <Button className="gap-2"><LogIn className="h-4 w-4" /> Sign In</Button>
+          <h2 className="mb-2 font-display text-lg font-semibold text-foreground">{t("signInToSave")}</h2>
+          <p className="mb-6 text-sm text-muted-foreground">{t("signInToSaveDesc")}</p>
+          <Link to={localPath("/auth")}>
+            <Button className="gap-2"><LogIn className="h-4 w-4" /> {t("signIn")}</Button>
           </Link>
         </div>
       </div>
@@ -46,8 +48,8 @@ export default function SavedOpportunities() {
             <Bookmark className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold text-foreground">Saved Opportunities</h1>
-            <p className="text-sm text-muted-foreground">{opportunities.length} saved</p>
+            <h1 className="font-display text-2xl font-bold text-foreground">{t("savedOpportunities")}</h1>
+            <p className="text-sm text-muted-foreground">{opportunities.length} {t("savedCount")}</p>
           </div>
         </div>
 
@@ -56,10 +58,10 @@ export default function SavedOpportunities() {
         ) : opportunities.length === 0 ? (
           <div className="rounded-xl border bg-card p-16 text-center">
             <Bookmark className="mx-auto mb-4 h-12 w-12 text-muted-foreground/30" />
-            <h2 className="mb-2 font-display text-lg font-semibold text-foreground">No saved opportunities yet</h2>
-            <p className="mb-6 text-sm text-muted-foreground">Explore opportunities and save the ones you're interested in.</p>
-            <Link to="/opportunities">
-              <Button className="gap-2">Explore Opportunities <ArrowRight className="h-4 w-4" /></Button>
+            <h2 className="mb-2 font-display text-lg font-semibold text-foreground">{t("noSavedYet")}</h2>
+            <p className="mb-6 text-sm text-muted-foreground">{t("noSavedDesc")}</p>
+            <Link to={localPath("/opportunities")}>
+              <Button className="gap-2">{t("exploreOpportunities")} <ArrowRight className="h-4 w-4" /></Button>
             </Link>
           </div>
         ) : (

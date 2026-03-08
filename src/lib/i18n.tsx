@@ -67,6 +67,7 @@ const translations = {
     funding: "Funding",
     deadline: "Deadline",
     opportunityNotFound: "Opportunity not found",
+    relatedOpportunities: "Related Opportunities",
 
     // Saved
     savedOpportunities: "Saved Opportunities",
@@ -200,6 +201,7 @@ const translations = {
     funding: "Financement",
     deadline: "Date Limite",
     opportunityNotFound: "Opportunité introuvable",
+    relatedOpportunities: "Opportunités Similaires",
 
     // Saved
     savedOpportunities: "Opportunités Sauvegardées",

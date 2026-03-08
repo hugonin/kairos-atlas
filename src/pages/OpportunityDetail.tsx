@@ -12,6 +12,7 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { OpportunityCard } from "@/components/OpportunityCard";
 
 export default function OpportunityDetail() {
   const { id } = useParams();
@@ -146,7 +147,41 @@ export default function OpportunityDetail() {
               </div>
             </div>
           </div>
+
+          {/* Related Opportunities */}
+          <RelatedOpportunities opp={opp} />
         </motion.div>
+      </div>
+    </div>
+  );
+}
+
+function RelatedOpportunities({ opp }: { opp: any }) {
+  const { t } = useI18n();
+
+  const { data: related = [] } = useQuery({
+    queryKey: ["related-opportunities", opp.id],
+    queryFn: async () => {
+      // Find opportunities sharing the same type, country, or funding
+      const { data } = await supabase
+        .from("opportunities")
+        .select("*")
+        .neq("id", opp.id)
+        .or(`country.eq.${opp.country},funding_type.eq.${opp.funding_type}`)
+        .limit(3);
+      return data ?? [];
+    },
+  });
+
+  if (related.length === 0) return null;
+
+  return (
+    <div className="mt-10">
+      <h2 className="mb-4 font-display text-xl font-semibold text-foreground">{t("relatedOpportunities")}</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((r, i) => (
+          <OpportunityCard key={r.id} opportunity={r} index={i} />
+        ))}
       </div>
     </div>
   );

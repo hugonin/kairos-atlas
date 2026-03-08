@@ -278,6 +278,7 @@ const translations = {
     aboutEcosystemText: "Kairos Atlas est une initiative fière au sein de l'écosystème Bońaki Nation — un mouvement communautaire dédié à l'autonomisation des individus par l'éducation, l'innovation et la collaboration. La Bońaki Nation croit en la création d'outils et de plateformes qui libèrent le potentiel et suppriment les barrières à l'opportunité.",
     aboutVisionTitle: "Notre Vision",
     aboutVisionText: "Nous envisageons un monde où la géographie, l'origine ou les ressources ne limitent jamais l'accès aux opportunités qui changent la vie. En exploitant la technologie et la communauté, nous visons à devenir la plateforme d'opportunités la plus complète et inclusive au monde.",
+    contactUs: "Nous Contacter",
   },
 } as const;
 

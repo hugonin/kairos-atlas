@@ -32,6 +32,7 @@ function AppRoutes() {
         <Route path="/saved" element={<SavedOpportunities />} />
         <Route path="/matcher" element={<OpportunityMatcher />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/about" element={<About />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

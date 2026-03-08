@@ -1,6 +1,8 @@
 import { useI18n } from "@/lib/i18n";
 import { motion } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
+import { Button } from "@/components/ui/button";
+import { Mail } from "lucide-react";
 
 export default function About() {
   const { t } = useI18n();

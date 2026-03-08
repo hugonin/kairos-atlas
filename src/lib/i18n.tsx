@@ -1,5 +1,6 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useSEO } from "@/hooks/use-seo";
 
 export type Lang = "en" | "fr";
 

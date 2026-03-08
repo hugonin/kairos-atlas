@@ -54,7 +54,7 @@ export default function Index() {
 
       {/* Stats */}
       <section className="border-b bg-card">
-        <div className="container grid grid-cols-3 gap-6 py-10">
+        <div className="container grid grid-cols-2 gap-6 py-10">
           {stats.map((s, i) => (
             <motion.div key={s.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.1 }} className="text-center">
               <s.icon className="mx-auto mb-2 h-6 w-6 text-primary" />

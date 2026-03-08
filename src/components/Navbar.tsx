@@ -19,6 +19,7 @@ export function Navbar() {
     { path: "/opportunities", label: t("explore"), icon: Compass },
     { path: "/saved", label: t("saved"), icon: BookmarkCheck, requiresAuth: true },
     { path: "/matcher", label: t("matcher"), icon: Bot },
+    { path: "/about", label: t("about"), icon: Info },
   ];
 
   return (

@@ -137,6 +137,8 @@ const translations = {
     about: "About",
     aboutTitle: "About Kairos Atlas",
     aboutSubtitle: "An initiative part of the Bońaki Nation ecosystem",
+    aboutKairosTitle: "What is Kairos?",
+    aboutKairosText: "In ancient Greek, \"Kairos\" (καιρός) refers to the opportune or decisive moment — the right, critical, or perfect time to act. Unlike \"Chronos,\" which measures sequential time, Kairos represents a fleeting window of opportunity that must be seized. Kairos Atlas embodies this philosophy: helping you discover and seize the right opportunities at the right time.",
     aboutMissionTitle: "Our Mission",
     aboutMissionText: "Kairos Atlas was created to bridge the gap between talented individuals and the educational opportunities they deserve. We aggregate scholarships, internships, fellowships, competitions, and more from around the world — making them accessible, searchable, and easy to track.",
     aboutEcosystemTitle: "Part of the Bońaki Nation Ecosystem",

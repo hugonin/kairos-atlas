@@ -19,14 +19,14 @@ function HeroFilters() {
   const [keyword, setKeyword] = useState("");
   const [type, setType] = useState("");
   const [country, setCountry] = useState("");
-  const [field, setField] = useState("");
+  const [eligibility, setEligibility] = useState("");
 
   const handleSearch = () => {
     const params = new URLSearchParams();
     if (keyword) params.set("q", keyword);
     if (type) params.set("type", type);
     if (country) params.set("country", country);
-    if (field) params.set("field", field);
+    if (eligibility) params.set("eligibility", eligibility);
     navigate(`/opportunities?${params.toString()}`);
   };
 

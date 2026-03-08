@@ -14,7 +14,137 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      opportunities: {
+        Row: {
+          application_steps: string[] | null
+          application_url: string | null
+          benefits: string[] | null
+          country: string
+          created_at: string
+          deadline: string | null
+          description: string | null
+          eligibility: string[]
+          featured: boolean
+          field_of_study: string[]
+          funding_type: string
+          id: string
+          location: string | null
+          opportunity_types: string[]
+          organization: string
+          popularity: number
+          requirements: string[] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          application_steps?: string[] | null
+          application_url?: string | null
+          benefits?: string[] | null
+          country: string
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          eligibility?: string[]
+          featured?: boolean
+          field_of_study?: string[]
+          funding_type: string
+          id?: string
+          location?: string | null
+          opportunity_types?: string[]
+          organization: string
+          popularity?: number
+          requirements?: string[] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          application_steps?: string[] | null
+          application_url?: string | null
+          benefits?: string[] | null
+          country?: string
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          eligibility?: string[]
+          featured?: boolean
+          field_of_study?: string[]
+          funding_type?: string
+          id?: string
+          location?: string | null
+          opportunity_types?: string[]
+          organization?: string
+          popularity?: number
+          requirements?: string[] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          country: string | null
+          created_at: string
+          education_level: string | null
+          field_of_study: string | null
+          id: string
+          interests: string[] | null
+          name: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          education_level?: string | null
+          field_of_study?: string | null
+          id?: string
+          interests?: string[] | null
+          name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          education_level?: string | null
+          field_of_study?: string | null
+          id?: string
+          interests?: string[] | null
+          name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      saved_opportunities: {
+        Row: {
+          id: string
+          opportunity_id: string
+          saved_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          opportunity_id: string
+          saved_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          opportunity_id?: string
+          saved_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_opportunities_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

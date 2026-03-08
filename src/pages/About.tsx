@@ -1,6 +1,8 @@
 import { useI18n } from "@/lib/i18n";
 import { motion } from "framer-motion";
 import { useSEO } from "@/hooks/use-seo";
+import { Button } from "@/components/ui/button";
+import { Mail } from "lucide-react";
 
 export default function About() {
   const { t } = useI18n();
@@ -38,6 +40,14 @@ export default function About() {
               <h2 className="font-display text-xl font-semibold text-foreground">{t("aboutVisionTitle")}</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">{t("aboutVisionText")}</p>
             </section>
+          </div>
+
+          <div className="text-center">
+            <a href="mailto:contact.thebonakiproject@gmail.com">
+              <Button size="lg" className="gap-2">
+                <Mail className="h-5 w-5" /> {t("contactUs")}
+              </Button>
+            </a>
           </div>
         </motion.div>
       </div>

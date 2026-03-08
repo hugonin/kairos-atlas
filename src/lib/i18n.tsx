@@ -1,5 +1,6 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useSEO } from "@/hooks/use-seo";
 
 export type Lang = "en" | "fr";
 
@@ -293,9 +294,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   return (
     <I18nContext.Provider value={{ lang, t, localPath, switchLang }}>
+      <SEOUpdater />
       {children}
     </I18nContext.Provider>
   );
+}
+
+function SEOUpdater() {
+  useSEO();
+  return null;
 }
 
 export function useI18n() {

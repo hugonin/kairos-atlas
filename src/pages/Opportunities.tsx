@@ -1,0 +1,158 @@
+import { useState, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { OpportunityCard } from "@/components/OpportunityCard";
+import { FilterPanel, emptyFilters, type Filters } from "@/components/FilterPanel";
+import { mockOpportunities } from "@/lib/data";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+
+type SortOption = "newest" | "deadline" | "popular";
+
+export default function Opportunities() {
+  const [searchParams] = useSearchParams();
+  const initialType = searchParams.get("type");
+
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortOption>("newest");
+  const [filters, setFilters] = useState<Filters>(() => {
+    if (initialType) return { ...emptyFilters, types: [initialType as any] };
+    return emptyFilters;
+  });
+  const [showFilters, setShowFilters] = useState(false);
+
+  const results = useMemo(() => {
+    let items = [...mockOpportunities];
+
+    // Search
+    if (search) {
+      const q = search.toLowerCase();
+      items = items.filter(
+        (o) =>
+          o.title.toLowerCase().includes(q) ||
+          o.organization.toLowerCase().includes(q) ||
+          o.description.toLowerCase().includes(q)
+      );
+    }
+
+    // Filters
+    if (filters.types.length)
+      items = items.filter((o) => o.types.some((t) => filters.types.includes(t)));
+    if (filters.countries.length)
+      items = items.filter((o) => filters.countries.includes(o.country));
+    if (filters.eligibility.length)
+      items = items.filter((o) => o.eligibility.some((e) => filters.eligibility.includes(e)));
+    if (filters.fields.length)
+      items = items.filter((o) => o.fieldOfStudy.some((f) => filters.fields.includes(f)));
+    if (filters.funding.length)
+      items = items.filter((o) => filters.funding.includes(o.fundingType));
+
+    // Sort
+    switch (sort) {
+      case "newest":
+        items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        break;
+      case "deadline":
+        items.sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
+        break;
+      case "popular":
+        items.sort((a, b) => b.popularity - a.popularity);
+        break;
+    }
+
+    return items;
+  }, [search, sort, filters]);
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <div className="border-b bg-card px-4 py-6">
+        <div className="container">
+          <h1 className="mb-4 font-display text-2xl font-bold text-foreground">Explore Opportunities</h1>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search by title, organization, or keyword..."
+                className="h-10 pl-9"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2">
+              {(["newest", "deadline", "popular"] as SortOption[]).map((s) => (
+                <Button
+                  key={s}
+                  variant={sort === s ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => setSort(s)}
+                  className="capitalize"
+                >
+                  {s === "deadline" ? "Deadline soon" : s}
+                </Button>
+              ))}
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 md:hidden"
+                onClick={() => setShowFilters(!showFilters)}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                Filters
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="container flex gap-8 py-6">
+        {/* Desktop filters */}
+        <FilterPanel
+          filters={filters}
+          onChange={setFilters}
+          className="hidden w-64 shrink-0 md:block"
+        />
+
+        {/* Mobile filters */}
+        {showFilters && (
+          <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm md:hidden">
+            <div className="absolute inset-y-0 left-0 w-80 overflow-y-auto border-r bg-card p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="font-display font-semibold">Filters</h3>
+                <Button variant="ghost" size="icon" onClick={() => setShowFilters(false)}>
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+              <FilterPanel filters={filters} onChange={setFilters} />
+              <Button className="mt-4 w-full" onClick={() => setShowFilters(false)}>
+                Apply Filters
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Results */}
+        <div className="flex-1">
+          <p className="mb-4 text-sm text-muted-foreground">
+            {results.length} {results.length === 1 ? "opportunity" : "opportunities"} found
+          </p>
+          {results.length === 0 ? (
+            <div className="rounded-xl border bg-card p-12 text-center">
+              <p className="text-lg font-medium text-foreground">No opportunities found</p>
+              <p className="mt-1 text-sm text-muted-foreground">Try adjusting your filters or search terms</p>
+              <Button variant="outline" className="mt-4" onClick={() => { setSearch(""); setFilters(emptyFilters); }}>
+                Clear all filters
+              </Button>
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {results.map((opp, i) => (
+                <OpportunityCard key={opp.id} opportunity={opp} index={i} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

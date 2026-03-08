@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Compass, BookmarkCheck, Bot, Menu, X, LogIn, LogOut } from "lucide-react";
+import { Compass, BookmarkCheck, Bot, Menu, X, LogIn, LogOut, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useSaved } from "@/lib/saved-context";

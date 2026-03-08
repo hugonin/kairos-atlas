@@ -13,12 +13,16 @@ type SortOption = "newest" | "deadline" | "popular";
 export default function Opportunities() {
   const [searchParams] = useSearchParams();
   const initialType = searchParams.get("type");
+  const initialCountry = searchParams.get("country");
+  const initialQ = searchParams.get("q");
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQ ?? "");
   const [sort, setSort] = useState<SortOption>("newest");
   const [filters, setFilters] = useState<Filters>(() => {
-    if (initialType) return { ...emptyFilters, types: [initialType as any] };
-    return emptyFilters;
+    const f = { ...emptyFilters };
+    if (initialType) f.types = [initialType as any];
+    if (initialCountry) f.countries = [initialCountry];
+    return f;
   });
   const [showFilters, setShowFilters] = useState(false);
 

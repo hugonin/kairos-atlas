@@ -274,6 +274,8 @@ const translations = {
     about: "À propos",
     aboutTitle: "À propos de Kairos Atlas",
     aboutSubtitle: "Une initiative de l'écosystème Bońaki Nation",
+    aboutKairosTitle: "Qu'est-ce que Kairos ?",
+    aboutKairosText: "En grec ancien, « Kairos » (καιρός) désigne le moment opportun ou décisif — l'instant parfait pour agir. Contrairement à « Chronos », qui mesure le temps séquentiel, Kairos représente une fenêtre d'opportunité éphémère qu'il faut saisir. Kairos Atlas incarne cette philosophie : vous aider à découvrir et saisir les bonnes opportunités au bon moment.",
     aboutMissionTitle: "Notre Mission",
     aboutMissionText: "Kairos Atlas a été créé pour combler le fossé entre les individus talentueux et les opportunités éducatives qu'ils méritent. Nous agrégeons bourses, stages, fellowships, compétitions et plus encore du monde entier — les rendant accessibles, consultables et faciles à suivre.",
     aboutEcosystemTitle: "Partie de l'Écosystème Bońaki Nation",

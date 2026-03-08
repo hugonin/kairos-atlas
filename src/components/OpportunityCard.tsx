@@ -1,15 +1,18 @@
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Calendar, MapPin, Bookmark, BookmarkCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import type { Opportunity } from "@/lib/data";
+import type { Database } from "@/integrations/supabase/types";
 import { useSaved } from "@/lib/saved-context";
+import { useAuth } from "@/lib/auth-context";
 import { motion } from "framer-motion";
 
-function daysUntil(deadline: string) {
+type Opportunity = Database["public"]["Tables"]["opportunities"]["Row"];
+
+function daysUntil(deadline: string | null) {
+  if (!deadline) return null;
   const diff = new Date(deadline).getTime() - Date.now();
-  const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
-  return days;
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
 }
 
 function fundingColor(type: string) {
@@ -23,8 +26,19 @@ function fundingColor(type: string) {
 
 export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Opportunity; index?: number }) {
   const { toggleSave, isSaved } = useSaved();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const saved = isSaved(opportunity.id);
   const days = daysUntil(opportunity.deadline);
+
+  const handleSave = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+    toggleSave(opportunity.id);
+  };
 
   return (
     <motion.div
@@ -33,9 +47,8 @@ export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Oppor
       transition={{ delay: index * 0.05, duration: 0.35 }}
     >
       <div className="card-elevated group relative rounded-xl border bg-card p-5">
-        {/* Save button */}
         <button
-          onClick={(e) => { e.preventDefault(); toggleSave(opportunity.id); }}
+          onClick={handleSave}
           className="absolute right-4 top-4 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
           aria-label={saved ? "Unsave" : "Save"}
         >
@@ -43,37 +56,31 @@ export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Oppor
         </button>
 
         <Link to={`/opportunities/${opportunity.id}`} className="block">
-          {/* Types */}
           <div className="mb-3 flex flex-wrap gap-1.5">
-            {opportunity.types.slice(0, 3).map((t) => (
-              <Badge key={t} variant="secondary" className="text-xs font-medium">
-                {t}
-              </Badge>
+            {opportunity.opportunity_types.slice(0, 3).map((t) => (
+              <Badge key={t} variant="secondary" className="text-xs font-medium">{t}</Badge>
             ))}
-            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${fundingColor(opportunity.fundingType)}`}>
-              {opportunity.fundingType}
+            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${fundingColor(opportunity.funding_type)}`}>
+              {opportunity.funding_type}
             </span>
           </div>
 
-          {/* Title + org */}
           <h3 className="mb-1 font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
             {opportunity.title}
           </h3>
           <p className="mb-3 text-sm text-muted-foreground">{opportunity.organization}</p>
-
-          {/* Description */}
           <p className="mb-4 text-sm text-muted-foreground line-clamp-2">{opportunity.description}</p>
 
-          {/* Meta */}
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5" />
-              {opportunity.country}
+              <MapPin className="h-3.5 w-3.5" />{opportunity.country}
             </span>
-            <span className={`flex items-center gap-1 ${days <= 14 ? "font-semibold text-destructive" : ""}`}>
-              <Calendar className="h-3.5 w-3.5" />
-              {days > 0 ? `${days} days left` : "Expired"}
-            </span>
+            {days !== null && (
+              <span className={`flex items-center gap-1 ${days <= 14 ? "font-semibold text-destructive" : ""}`}>
+                <Calendar className="h-3.5 w-3.5" />
+                {days > 0 ? `${days} days left` : "Expired"}
+              </span>
+            )}
           </div>
         </Link>
       </div>

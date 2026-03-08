@@ -130,18 +130,6 @@ export default function OpportunityDetail() {
                 </Section>
               )}
 
-              {opp.application_steps && opp.application_steps.length > 0 && (
-                <Section icon={<ClipboardList className="h-5 w-5 text-info" />} title={t("howToApply")}>
-                  <ol className="space-y-3">
-                    {opp.application_steps.map((s, i) => (
-                      <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info/10 text-xs font-semibold text-info">{i + 1}</span>
-                        {s}
-                      </li>
-                    ))}
-                  </ol>
-                </Section>
-              )}
             </div>
 
             <div className="space-y-4">

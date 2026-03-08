@@ -41,6 +41,14 @@ export default function About() {
               <p className="text-sm leading-relaxed text-muted-foreground">{t("aboutVisionText")}</p>
             </section>
           </div>
+
+          <div className="text-center">
+            <a href="mailto:contact.thebonakiproject@gmail.com">
+              <Button size="lg" className="gap-2">
+                <Mail className="h-5 w-5" /> {t("contactUs")}
+              </Button>
+            </a>
+          </div>
         </motion.div>
       </div>
     </div>

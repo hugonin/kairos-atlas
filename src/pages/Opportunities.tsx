@@ -7,11 +7,13 @@ import { FilterPanel, emptyFilters, type Filters } from "@/components/FilterPane
 import { Search, SlidersHorizontal, X, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
 
 type SortOption = "newest" | "deadline" | "popular";
 
 export default function Opportunities() {
   const [searchParams] = useSearchParams();
+  const { t } = useI18n();
   const initialType = searchParams.get("type");
   const initialCountry = searchParams.get("country");
   const initialEligibility = searchParams.get("eligibility");
@@ -75,24 +77,30 @@ export default function Opportunities() {
     return items;
   }, [search, sort, filters, allOpportunities]);
 
+  const sortLabels: Record<SortOption, string> = {
+    newest: t("sortNewest"),
+    deadline: t("sortDeadline"),
+    popular: t("sortPopular"),
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b bg-card px-4 py-6">
         <div className="container">
-          <h1 className="mb-4 font-display text-2xl font-bold text-foreground">Explore Opportunities</h1>
+          <h1 className="mb-4 font-display text-2xl font-bold text-foreground">{t("exploreTitle")}</h1>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input placeholder="Search by title, organization, or keyword..." className="h-10 pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input placeholder={t("searchOpportunities")} className="h-10 pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <div className="flex gap-2">
               {(["newest", "deadline", "popular"] as SortOption[]).map((s) => (
-                <Button key={s} variant={sort === s ? "secondary" : "ghost"} size="sm" onClick={() => setSort(s)} className="capitalize">
-                  {s === "deadline" ? "Deadline soon" : s}
+                <Button key={s} variant={sort === s ? "secondary" : "ghost"} size="sm" onClick={() => setSort(s)}>
+                  {sortLabels[s]}
                 </Button>
               ))}
               <Button variant="outline" size="sm" className="gap-1.5 md:hidden" onClick={() => setShowFilters(!showFilters)}>
-                <SlidersHorizontal className="h-4 w-4" /> Filters
+                <SlidersHorizontal className="h-4 w-4" /> {t("filters")}
               </Button>
             </div>
           </div>
@@ -106,28 +114,28 @@ export default function Opportunities() {
           <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm md:hidden">
             <div className="absolute inset-y-0 left-0 w-80 overflow-y-auto border-r bg-card p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-display font-semibold">Filters</h3>
+                <h3 className="font-display font-semibold">{t("filters")}</h3>
                 <Button variant="ghost" size="icon" onClick={() => setShowFilters(false)}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
               <FilterPanel filters={filters} onChange={setFilters} />
-              <Button className="mt-4 w-full" onClick={() => setShowFilters(false)}>Apply Filters</Button>
+              <Button className="mt-4 w-full" onClick={() => setShowFilters(false)}>{t("filters")}</Button>
             </div>
           </div>
         )}
 
         <div className="flex-1">
           <p className="mb-4 text-sm text-muted-foreground">
-            {isLoading ? "Loading..." : `${results.length} ${results.length === 1 ? "opportunity" : "opportunities"} found`}
+            {isLoading ? "..." : `${results.length} ${t("opportunities").toLowerCase()}`}
           </p>
           {isLoading ? (
             <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
           ) : results.length === 0 ? (
             <div className="rounded-xl border bg-card p-12 text-center">
-              <p className="text-lg font-medium text-foreground">No opportunities found</p>
-              <p className="mt-1 text-sm text-muted-foreground">Try adjusting your filters or search terms</p>
-              <Button variant="outline" className="mt-4" onClick={() => { setSearch(""); setFilters(emptyFilters); }}>Clear all filters</Button>
+              <p className="text-lg font-medium text-foreground">{t("noResults")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("tryAdjusting")}</p>
+              <Button variant="outline" className="mt-4" onClick={() => { setSearch(""); setFilters(emptyFilters); }}>{t("clearFilters")}</Button>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

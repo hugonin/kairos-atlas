@@ -32,8 +32,8 @@ function HeroFilters() {
 
   return (
     <div className="mx-auto max-w-2xl rounded-2xl bg-primary-foreground/10 p-4 backdrop-blur-md border border-primary-foreground/10">
-      <div className="grid gap-2 sm:grid-cols-2">
-        <div className="relative sm:col-span-2">
+      <div className="grid gap-2 sm:grid-cols-3">
+        <div className="relative sm:col-span-3">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-foreground/60" />
           <Input
             placeholder="Search by keyword..."
@@ -58,6 +58,16 @@ function HeroFilters() {
         >
           <option value="" className="text-foreground">All Countries</option>
           {COUNTRIES.map((c) => <option key={c} value={c} className="text-foreground">{c}</option>)}
+        </select>
+        <select
+          value={eligibility}
+          onChange={(e) => setEligibility(e.target.value)}
+          className="h-10 rounded-lg border-0 bg-primary-foreground/10 px-3 text-sm text-primary-foreground focus:outline-none"
+        >
+          <option value="" className="text-foreground">All Profiles</option>
+          <option value="Students" className="text-foreground">🎓 Students</option>
+          <option value="Graduates" className="text-foreground">🎓 Graduates</option>
+          <option value="Professionals" className="text-foreground">💼 Professionals</option>
         </select>
       </div>
       <Button onClick={handleSearch} className="mt-3 w-full h-10 rounded-lg bg-primary-foreground text-primary hover:bg-primary-foreground/90 gap-2">

@@ -131,6 +131,17 @@ const translations = {
     noResults: "No opportunities found",
     tryAdjusting: "Try adjusting your search or filters.",
     clearFilters: "Clear filters",
+
+    // About
+    about: "About",
+    aboutTitle: "About Kairos Atlas",
+    aboutSubtitle: "An initiative part of the Bońaki Nation ecosystem",
+    aboutMissionTitle: "Our Mission",
+    aboutMissionText: "Kairos Atlas was created to bridge the gap between talented individuals and the educational opportunities they deserve. We aggregate scholarships, internships, fellowships, competitions, and more from around the world — making them accessible, searchable, and easy to track.",
+    aboutEcosystemTitle: "Part of the Bońaki Nation Ecosystem",
+    aboutEcosystemText: "Kairos Atlas is a proud initiative within the Bońaki Nation ecosystem — a community-driven movement dedicated to empowering individuals through education, innovation, and collaboration. The Bońaki Nation believes in creating tools and platforms that unlock potential and break down barriers to opportunity.",
+    aboutVisionTitle: "Our Vision",
+    aboutVisionText: "We envision a world where geography, background, or resources never limit access to life-changing opportunities. By leveraging technology and community, we aim to become the most comprehensive and inclusive opportunity platform globally.",
   },
   fr: {
     // Navbar

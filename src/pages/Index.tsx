@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { OpportunityCard } from "@/components/OpportunityCard";
-import { CATEGORIES } from "@/lib/data";
-import { ArrowRight, Search, Sparkles, Globe, TrendingUp } from "lucide-react";
+import { CATEGORIES, COUNTRIES, FIELDS_OF_STUDY } from "@/lib/data";
+import { ArrowRight, Search, Sparkles, Globe } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,8 +12,60 @@ import { supabase } from "@/integrations/supabase/client";
 const stats = [
   { icon: Globe, label: "Countries", value: "50+" },
   { icon: Sparkles, label: "Opportunities", value: "1,200+" },
-  { icon: TrendingUp, label: "Growing Daily", value: "24/7" },
 ];
+
+function HeroFilters() {
+  const navigate = useNavigate();
+  const [keyword, setKeyword] = useState("");
+  const [type, setType] = useState("");
+  const [country, setCountry] = useState("");
+  const [field, setField] = useState("");
+
+  const handleSearch = () => {
+    const params = new URLSearchParams();
+    if (keyword) params.set("q", keyword);
+    if (type) params.set("type", type);
+    if (country) params.set("country", country);
+    if (field) params.set("field", field);
+    navigate(`/opportunities?${params.toString()}`);
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl rounded-2xl bg-primary-foreground/10 p-4 backdrop-blur-md border border-primary-foreground/10">
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="relative sm:col-span-2">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-foreground/60" />
+          <Input
+            placeholder="Search by keyword..."
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+            className="h-10 rounded-lg border-0 bg-primary-foreground/10 pl-9 text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-0"
+          />
+        </div>
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value)}
+          className="h-10 rounded-lg border-0 bg-primary-foreground/10 px-3 text-sm text-primary-foreground focus:outline-none"
+        >
+          <option value="" className="text-foreground">All Types</option>
+          {CATEGORIES.map((c) => <option key={c.name} value={c.name} className="text-foreground">{c.icon} {c.name}</option>)}
+        </select>
+        <select
+          value={country}
+          onChange={(e) => setCountry(e.target.value)}
+          className="h-10 rounded-lg border-0 bg-primary-foreground/10 px-3 text-sm text-primary-foreground focus:outline-none"
+        >
+          <option value="" className="text-foreground">All Countries</option>
+          {COUNTRIES.map((c) => <option key={c} value={c} className="text-foreground">{c}</option>)}
+        </select>
+      </div>
+      <Button onClick={handleSearch} className="mt-3 w-full h-10 rounded-lg bg-primary-foreground text-primary hover:bg-primary-foreground/90 gap-2">
+        <Search className="h-4 w-4" /> Find Opportunities
+      </Button>
+    </div>
+  );
+}
 
 export default function Index() {
   const { data: featured = [] } = useQuery({
@@ -48,28 +100,14 @@ export default function Index() {
             <p className="mx-auto mb-10 max-w-xl text-lg text-primary-foreground/80">
               Scholarships, internships, competitions, fellowships and more — all in one place. Your gateway to global opportunities.
             </p>
-
-            <div className="mx-auto flex max-w-lg gap-2 rounded-full bg-primary-foreground/10 p-1.5 backdrop-blur-md border border-primary-foreground/10">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-foreground/60" />
-                <Input
-                  placeholder="Search opportunities..."
-                  className="h-11 rounded-full border-0 bg-transparent pl-10 text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-0"
-                />
-              </div>
-              <Link to="/opportunities">
-                <Button className="h-11 rounded-full px-6 bg-primary-foreground text-primary hover:bg-primary-foreground/90">
-                  Explore <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
+            <HeroFilters />
           </motion.div>
         </div>
       </section>
 
       {/* Stats */}
       <section className="border-b bg-card">
-        <div className="container grid grid-cols-3 gap-6 py-10">
+        <div className="container grid grid-cols-2 gap-6 py-10">
           {stats.map((s, i) => (
             <motion.div key={s.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.1 }} className="text-center">
               <s.icon className="mx-auto mb-2 h-6 w-6 text-primary" />

@@ -18,6 +18,7 @@ export function Footer() {
             <Link to={localPath("/opportunities")} className="hover:text-foreground transition-colors">{t("explore")}</Link>
             <Link to={localPath("/matcher")} className="hover:text-foreground transition-colors">{t("matcher")}</Link>
             <Link to={localPath("/saved")} className="hover:text-foreground transition-colors">{t("saved")}</Link>
+            <Link to={localPath("/about")} className="hover:text-foreground transition-colors">{t("about")}</Link>
           </div>
           <p className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} Kairos Atlas. {t("footerTagline")}

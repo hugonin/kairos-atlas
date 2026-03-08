@@ -15,6 +15,7 @@ import OpportunityDetail from "./pages/OpportunityDetail";
 import SavedOpportunities from "./pages/SavedOpportunities";
 import OpportunityMatcher from "./pages/OpportunityMatcher";
 import Auth from "./pages/Auth";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,6 +32,7 @@ function AppRoutes() {
         <Route path="/saved" element={<SavedOpportunities />} />
         <Route path="/matcher" element={<OpportunityMatcher />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/about" element={<About />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

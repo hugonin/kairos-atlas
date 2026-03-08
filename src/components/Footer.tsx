@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
+import { useI18n } from "@/lib/i18n";
 
 export function Footer() {
+  const { t, localPath } = useI18n();
+
   return (
     <footer className="border-t bg-card/50 py-12">
       <div className="container">
@@ -12,12 +15,12 @@ export function Footer() {
             <span className="font-display text-lg font-bold">Kairos Atlas</span>
           </div>
           <div className="flex gap-6 text-sm text-muted-foreground">
-            <Link to="/opportunities" className="hover:text-foreground transition-colors">Explore</Link>
-            <Link to="/matcher" className="hover:text-foreground transition-colors">Matcher</Link>
-            <Link to="/saved" className="hover:text-foreground transition-colors">Saved</Link>
+            <Link to={localPath("/opportunities")} className="hover:text-foreground transition-colors">{t("explore")}</Link>
+            <Link to={localPath("/matcher")} className="hover:text-foreground transition-colors">{t("matcher")}</Link>
+            <Link to={localPath("/saved")} className="hover:text-foreground transition-colors">{t("saved")}</Link>
           </div>
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Kairos Atlas. Connecting you to the right educational opportunities.
+            © {new Date().getFullYear()} Kairos Atlas. {t("footerTagline")}
           </p>
         </div>
       </div>

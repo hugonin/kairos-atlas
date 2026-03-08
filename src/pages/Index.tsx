@@ -3,19 +3,16 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OpportunityCard } from "@/components/OpportunityCard";
-import { CATEGORIES, COUNTRIES, FIELDS_OF_STUDY } from "@/lib/data";
+import { CATEGORIES, COUNTRIES } from "@/lib/data";
 import { ArrowRight, Search, Sparkles, Globe } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-
-const stats = [
-  { icon: Globe, label: "Countries", value: "50+" },
-  { icon: Sparkles, label: "Opportunities", value: "1,200+" },
-];
+import { useI18n } from "@/lib/i18n";
 
 function HeroFilters() {
   const navigate = useNavigate();
+  const { t, localPath } = useI18n();
   const [keyword, setKeyword] = useState("");
   const [type, setType] = useState("");
   const [country, setCountry] = useState("");
@@ -27,7 +24,7 @@ function HeroFilters() {
     if (type) params.set("type", type);
     if (country) params.set("country", country);
     if (eligibility) params.set("eligibility", eligibility);
-    navigate(`/opportunities?${params.toString()}`);
+    navigate(`${localPath("/opportunities")}?${params.toString()}`);
   };
 
   return (
@@ -36,7 +33,7 @@ function HeroFilters() {
         <div className="relative sm:col-span-3">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary-foreground/60" />
           <Input
-            placeholder="Search by keyword..."
+            placeholder={t("searchPlaceholder")}
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -48,7 +45,7 @@ function HeroFilters() {
           onChange={(e) => setType(e.target.value)}
           className="h-10 rounded-lg border-0 bg-primary-foreground/10 px-3 text-sm text-primary-foreground focus:outline-none"
         >
-          <option value="" className="text-foreground">All Types</option>
+          <option value="" className="text-foreground">{t("allTypes")}</option>
           {CATEGORIES.map((c) => <option key={c.name} value={c.name} className="text-foreground">{c.icon} {c.name}</option>)}
         </select>
         <select
@@ -56,7 +53,7 @@ function HeroFilters() {
           onChange={(e) => setCountry(e.target.value)}
           className="h-10 rounded-lg border-0 bg-primary-foreground/10 px-3 text-sm text-primary-foreground focus:outline-none"
         >
-          <option value="" className="text-foreground">All Countries</option>
+          <option value="" className="text-foreground">{t("allCountries")}</option>
           {COUNTRIES.map((c) => <option key={c} value={c} className="text-foreground">{c}</option>)}
         </select>
         <select
@@ -64,20 +61,27 @@ function HeroFilters() {
           onChange={(e) => setEligibility(e.target.value)}
           className="h-10 rounded-lg border-0 bg-primary-foreground/10 px-3 text-sm text-primary-foreground focus:outline-none"
         >
-          <option value="" className="text-foreground">All Profiles</option>
-          <option value="Students" className="text-foreground">🎓 Students</option>
-          <option value="Graduates" className="text-foreground">🎓 Graduates</option>
-          <option value="Professionals" className="text-foreground">💼 Professionals</option>
+          <option value="" className="text-foreground">{t("allProfiles")}</option>
+          <option value="Students" className="text-foreground">🎓 {t("students")}</option>
+          <option value="Graduates" className="text-foreground">🎓 {t("graduates")}</option>
+          <option value="Professionals" className="text-foreground">💼 {t("professionals")}</option>
         </select>
       </div>
       <Button onClick={handleSearch} className="mt-3 w-full h-10 rounded-lg bg-primary-foreground text-primary hover:bg-primary-foreground/90 gap-2">
-        <Search className="h-4 w-4" /> Find Opportunities
+        <Search className="h-4 w-4" /> {t("findOpportunities")}
       </Button>
     </div>
   );
 }
 
 export default function Index() {
+  const { t, localPath } = useI18n();
+
+  const stats = [
+    { icon: Globe, label: t("countries"), value: "50+" },
+    { icon: Sparkles, label: t("opportunities"), value: "1,200+" },
+  ];
+
   const { data: featured = [] } = useQuery({
     queryKey: ["opportunities", "featured"],
     queryFn: async () => {
@@ -102,13 +106,13 @@ export default function Index() {
         <div className="container relative z-10 text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <h1 className="mx-auto mb-6 max-w-3xl font-display text-4xl font-extrabold leading-tight text-primary-foreground md:text-6xl">
-              Connecting You to the Right{" "}
+              {t("heroTitle")}{" "}
               <span className="bg-gradient-to-r from-primary-foreground/80 to-primary-foreground bg-clip-text">
-                Educational Opportunities
+                {t("heroTitleHighlight")}
               </span>
             </h1>
             <p className="mx-auto mb-10 max-w-xl text-lg text-primary-foreground/80">
-              Scholarships, internships, competitions, fellowships and more — all in one place. Your gateway to global opportunities.
+              {t("heroSubtitle")}
             </p>
             <HeroFilters />
           </motion.div>
@@ -133,17 +137,17 @@ export default function Index() {
         <div className="container">
           <div className="mb-8 flex items-center justify-between">
             <div>
-              <h2 className="font-display text-2xl font-bold text-foreground">Browse by Category</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Find the perfect opportunity for you</p>
+              <h2 className="font-display text-2xl font-bold text-foreground">{t("browseByCategory")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("findPerfect")}</p>
             </div>
-            <Link to="/opportunities">
-              <Button variant="ghost" size="sm" className="gap-1">View all <ArrowRight className="h-4 w-4" /></Button>
+            <Link to={localPath("/opportunities")}>
+              <Button variant="ghost" size="sm" className="gap-1">{t("viewAll")} <ArrowRight className="h-4 w-4" /></Button>
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
             {CATEGORIES.map((cat, i) => (
               <motion.div key={cat.name} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1 + i * 0.03 }}>
-                <Link to={`/opportunities?type=${encodeURIComponent(cat.name)}`} className="card-elevated flex flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center transition-colors hover:border-primary/30">
+                <Link to={`${localPath("/opportunities")}?type=${encodeURIComponent(cat.name)}`} className="card-elevated flex flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center transition-colors hover:border-primary/30">
                   <span className="text-2xl">{cat.icon}</span>
                   <span className="text-xs font-medium text-foreground">{cat.name}</span>
                 </Link>
@@ -158,8 +162,8 @@ export default function Index() {
         <section className="bg-muted/50 py-16">
           <div className="container">
             <div className="mb-8">
-              <h2 className="font-display text-2xl font-bold text-foreground">⭐ Featured Opportunities</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Hand-picked opportunities you shouldn't miss</p>
+              <h2 className="font-display text-2xl font-bold text-foreground">{t("featuredOpportunities")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("featuredDesc")}</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {featured.map((opp, i) => (
@@ -176,11 +180,11 @@ export default function Index() {
           <div className="container">
             <div className="mb-8 flex items-center justify-between">
               <div>
-                <h2 className="font-display text-2xl font-bold text-foreground">🕐 Latest Opportunities</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Fresh opportunities added recently</p>
+                <h2 className="font-display text-2xl font-bold text-foreground">{t("latestOpportunities")}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("latestDesc")}</p>
               </div>
-              <Link to="/opportunities">
-                <Button variant="outline" size="sm" className="gap-1">See all <ArrowRight className="h-4 w-4" /></Button>
+              <Link to={localPath("/opportunities")}>
+                <Button variant="outline" size="sm" className="gap-1">{t("seeAll")} <ArrowRight className="h-4 w-4" /></Button>
               </Link>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -191,18 +195,6 @@ export default function Index() {
           </div>
         </section>
       )}
-
-      {/* Newsletter */}
-      <section className="gradient-hero py-16">
-        <div className="container text-center">
-          <h2 className="mb-3 font-display text-2xl font-bold text-primary-foreground">Never Miss an Opportunity</h2>
-          <p className="mb-6 text-primary-foreground/80">Get weekly curated opportunities delivered to your inbox.</p>
-          <div className="mx-auto flex max-w-md gap-2">
-            <Input placeholder="Enter your email" className="h-11 rounded-full border-primary-foreground/20 bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/50 focus-visible:ring-primary-foreground/30" />
-            <Button className="h-11 rounded-full bg-primary-foreground text-primary hover:bg-primary-foreground/90 px-6">Subscribe</Button>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

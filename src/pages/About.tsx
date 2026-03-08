@@ -27,6 +27,11 @@ export default function About() {
 
           <div className="rounded-xl border bg-card p-6 md:p-8 space-y-6">
             <section className="space-y-3">
+              <h2 className="font-display text-xl font-semibold text-foreground">{t("aboutKairosTitle")}</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground italic">{t("aboutKairosText")}</p>
+            </section>
+
+            <section className="space-y-3">
               <h2 className="font-display text-xl font-semibold text-foreground">{t("aboutMissionTitle")}</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">{t("aboutMissionText")}</p>
             </section>

@@ -1,0 +1,184 @@
+import { useParams, Link } from "react-router-dom";
+import { mockOpportunities } from "@/lib/data";
+import { useSaved } from "@/lib/saved-context";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  ArrowLeft, Bookmark, BookmarkCheck, Calendar, ExternalLink, MapPin, Share2,
+  CheckCircle2, ClipboardList, Gift, AlertCircle
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
+
+export default function OpportunityDetail() {
+  const { id } = useParams();
+  const { toggleSave, isSaved } = useSaved();
+  const opp = mockOpportunities.find((o) => o.id === id);
+
+  if (!opp) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="text-center">
+          <h2 className="mb-2 font-display text-xl font-bold">Opportunity not found</h2>
+          <Link to="/opportunities">
+            <Button variant="outline">Back to opportunities</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const saved = isSaved(opp.id);
+  const days = Math.ceil((new Date(opp.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+
+  return (
+    <div className="min-h-screen bg-background py-6">
+      <div className="container max-w-4xl">
+        <Link to="/opportunities" className="mb-6 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <ArrowLeft className="h-4 w-4" /> Back to opportunities
+        </Link>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          {/* Header card */}
+          <div className="rounded-xl border bg-card p-6 md:p-8">
+            <div className="flex flex-wrap gap-2 mb-4">
+              {opp.types.map((t) => (
+                <Badge key={t} variant="secondary">{t}</Badge>
+              ))}
+              <Badge
+                className={
+                  opp.fundingType === "Fully Funded"
+                    ? "bg-success/10 text-success border-success/20"
+                    : opp.fundingType === "Paid"
+                    ? "bg-info/10 text-info border-info/20"
+                    : "bg-warning/10 text-warning border-warning/20"
+                }
+                variant="outline"
+              >
+                {opp.fundingType}
+              </Badge>
+            </div>
+
+            <h1 className="mb-2 font-display text-2xl font-bold text-foreground md:text-3xl">{opp.title}</h1>
+            <p className="mb-4 text-lg text-muted-foreground">{opp.organization}</p>
+
+            <div className="mb-6 flex flex-wrap gap-4 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1"><MapPin className="h-4 w-4" /> {opp.location}</span>
+              <span className={`flex items-center gap-1 ${days <= 14 ? "text-destructive font-semibold" : ""}`}>
+                <Calendar className="h-4 w-4" />
+                {days > 0 ? `${days} days left — ${new Date(opp.deadline).toLocaleDateString()}` : "Expired"}
+              </span>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex flex-wrap gap-3">
+              <a href={opp.applicationUrl} target="_blank" rel="noopener noreferrer">
+                <Button className="gap-2">
+                  <ExternalLink className="h-4 w-4" /> Apply Now
+                </Button>
+              </a>
+              <Button variant="outline" className="gap-2" onClick={() => toggleSave(opp.id)}>
+                {saved ? <BookmarkCheck className="h-4 w-4 text-primary" /> : <Bookmark className="h-4 w-4" />}
+                {saved ? "Saved" : "Save"}
+              </Button>
+              <Button
+                variant="outline"
+                className="gap-2"
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast.success("Link copied to clipboard!");
+                }}
+              >
+                <Share2 className="h-4 w-4" /> Share
+              </Button>
+            </div>
+          </div>
+
+          {/* Content sections */}
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            <div className="md:col-span-2 space-y-6">
+              <Section icon={<ClipboardList className="h-5 w-5 text-primary" />} title="Description">
+                <p className="text-sm leading-relaxed text-muted-foreground">{opp.description}</p>
+              </Section>
+
+              {opp.benefits.length > 0 && (
+                <Section icon={<Gift className="h-5 w-5 text-success" />} title="Benefits">
+                  <ul className="space-y-2">
+                    {opp.benefits.map((b, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {b}
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+
+              {opp.requirements.length > 0 && (
+                <Section icon={<AlertCircle className="h-5 w-5 text-warning" />} title="Requirements">
+                  <ul className="space-y-2">
+                    {opp.requirements.map((r, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-warning" /> {r}
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+
+              {opp.applicationSteps.length > 0 && (
+                <Section icon={<ClipboardList className="h-5 w-5 text-info" />} title="How to Apply">
+                  <ol className="space-y-3">
+                    {opp.applicationSteps.map((s, i) => (
+                      <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info/10 text-xs font-semibold text-info">
+                          {i + 1}
+                        </span>
+                        {s}
+                      </li>
+                    ))}
+                  </ol>
+                </Section>
+              )}
+            </div>
+
+            {/* Sidebar details */}
+            <div className="space-y-4">
+              <div className="rounded-xl border bg-card p-5">
+                <h3 className="mb-3 font-display text-sm font-semibold text-foreground">Details</h3>
+                <dl className="space-y-3 text-sm">
+                  <Detail label="Country" value={opp.country} />
+                  <Detail label="Location" value={opp.location} />
+                  <Detail label="Eligibility" value={opp.eligibility.join(", ")} />
+                  <Detail label="Field of Study" value={opp.fieldOfStudy.join(", ")} />
+                  <Detail label="Funding" value={opp.fundingType} />
+                  <Detail label="Deadline" value={new Date(opp.deadline).toLocaleDateString()} />
+                </dl>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+function Section({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border bg-card p-5">
+      <div className="mb-3 flex items-center gap-2">
+        {icon}
+        <h3 className="font-display text-sm font-semibold text-foreground">{title}</h3>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="font-medium text-foreground">{value}</dd>
+    </div>
+  );
+}

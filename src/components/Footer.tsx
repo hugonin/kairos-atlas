@@ -13,11 +13,11 @@ export function Footer() {
           </div>
           <div className="flex gap-6 text-sm text-muted-foreground">
             <Link to="/opportunities" className="hover:text-foreground transition-colors">Explore</Link>
-            <Link to="/submit" className="hover:text-foreground transition-colors">Submit</Link>
+            <Link to="/matcher" className="hover:text-foreground transition-colors">Matcher</Link>
             <Link to="/saved" className="hover:text-foreground transition-colors">Saved</Link>
           </div>
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Kairos Atlas. Opportunities for all.
+            © {new Date().getFullYear()} Kairos Atlas. Connecting you to the right educational opportunities.
           </p>
         </div>
       </div>

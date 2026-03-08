@@ -1,19 +1,22 @@
-import { Link, useLocation } from "react-router-dom";
-import { Compass, BookmarkCheck, Send, Menu, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Compass, BookmarkCheck, Bot, Menu, X, LogIn, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useSaved } from "@/lib/saved-context";
+import { useAuth } from "@/lib/auth-context";
 
 const navItems = [
   { path: "/opportunities", label: "Explore", icon: Compass },
-  { path: "/saved", label: "Saved", icon: BookmarkCheck },
-  { path: "/submit", label: "Submit", icon: Send },
+  { path: "/saved", label: "Saved", icon: BookmarkCheck, requiresAuth: true },
+  { path: "/matcher", label: "Matcher", icon: Bot },
 ];
 
 export function Navbar() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { savedIds } = useSaved();
+  const { user, signOut } = useAuth();
 
   return (
     <nav className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-xl">
@@ -28,14 +31,11 @@ export function Navbar() {
         {/* Desktop nav */}
         <div className="hidden items-center gap-1 md:flex">
           {navItems.map((item) => {
+            if (item.requiresAuth && !user) return null;
             const active = location.pathname.startsWith(item.path);
             return (
               <Link key={item.path} to={item.path}>
-                <Button
-                  variant={active ? "secondary" : "ghost"}
-                  size="sm"
-                  className="gap-2"
-                >
+                <Button variant={active ? "secondary" : "ghost"} size="sm" className="gap-2">
                   <item.icon className="h-4 w-4" />
                   {item.label}
                   {item.path === "/saved" && savedIds.size > 0 && (
@@ -47,6 +47,18 @@ export function Navbar() {
               </Link>
             );
           })}
+
+          {user ? (
+            <Button variant="ghost" size="sm" className="gap-2 ml-2" onClick={async () => { await signOut(); navigate("/"); }}>
+              <LogOut className="h-4 w-4" /> Sign Out
+            </Button>
+          ) : (
+            <Link to="/auth">
+              <Button variant="default" size="sm" className="gap-2 ml-2">
+                <LogIn className="h-4 w-4" /> Sign In
+              </Button>
+            </Link>
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -58,14 +70,28 @@ export function Navbar() {
       {/* Mobile menu */}
       {mobileOpen && (
         <div className="border-t bg-card px-4 pb-4 pt-2 md:hidden">
-          {navItems.map((item) => (
-            <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)}>
+          {navItems.map((item) => {
+            if (item.requiresAuth && !user) return null;
+            return (
+              <Link key={item.path} to={item.path} onClick={() => setMobileOpen(false)}>
+                <Button variant="ghost" className="w-full justify-start gap-2">
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </Button>
+              </Link>
+            );
+          })}
+          {user ? (
+            <Button variant="ghost" className="w-full justify-start gap-2" onClick={async () => { setMobileOpen(false); await signOut(); navigate("/"); }}>
+              <LogOut className="h-4 w-4" /> Sign Out
+            </Button>
+          ) : (
+            <Link to="/auth" onClick={() => setMobileOpen(false)}>
               <Button variant="ghost" className="w-full justify-start gap-2">
-                <item.icon className="h-4 w-4" />
-                {item.label}
+                <LogIn className="h-4 w-4" /> Sign In
               </Button>
             </Link>
-          ))}
+          )}
         </div>
       )}
     </nav>

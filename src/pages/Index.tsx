@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { OpportunityCard } from "@/components/OpportunityCard";
-import { CATEGORIES } from "@/lib/data";
-import { ArrowRight, Search, Sparkles, Globe, TrendingUp } from "lucide-react";
+import { CATEGORIES, COUNTRIES, FIELDS_OF_STUDY } from "@/lib/data";
+import { ArrowRight, Search, Sparkles, Globe } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,6 @@ import { supabase } from "@/integrations/supabase/client";
 const stats = [
   { icon: Globe, label: "Countries", value: "50+" },
   { icon: Sparkles, label: "Opportunities", value: "1,200+" },
-  { icon: TrendingUp, label: "Growing Daily", value: "24/7" },
 ];
 
 export default function Index() {

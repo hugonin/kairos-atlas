@@ -39,17 +39,14 @@ export default function Index() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_hsla(280,70%,65%,0.3),_transparent_60%)]" />
         <div className="container relative z-10 text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <Badge variant="secondary" className="mb-6 bg-primary-foreground/10 text-primary-foreground border-primary-foreground/20 backdrop-blur-sm">
-              🌍 Connecting you to the right educational opportunities
-            </Badge>
             <h1 className="mx-auto mb-6 max-w-3xl font-display text-4xl font-extrabold leading-tight text-primary-foreground md:text-6xl">
-              Your Gateway to{" "}
+              Connecting You to the Right{" "}
               <span className="bg-gradient-to-r from-primary-foreground/80 to-primary-foreground bg-clip-text">
-                Global Opportunities
+                Educational Opportunities
               </span>
             </h1>
             <p className="mx-auto mb-10 max-w-xl text-lg text-primary-foreground/80">
-              Scholarships, internships, competitions, fellowships and more — all in one place. Built for dreamers who want to go further.
+              Scholarships, internships, competitions, fellowships and more — all in one place. Your gateway to global opportunities.
             </p>
 
             <div className="mx-auto flex max-w-lg gap-2 rounded-full bg-primary-foreground/10 p-1.5 backdrop-blur-md border border-primary-foreground/10">

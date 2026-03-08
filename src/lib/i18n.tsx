@@ -67,6 +67,7 @@ const translations = {
     funding: "Funding",
     deadline: "Deadline",
     opportunityNotFound: "Opportunity not found",
+    relatedOpportunities: "Related Opportunities",
 
     // Saved
     savedOpportunities: "Saved Opportunities",

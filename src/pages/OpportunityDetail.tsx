@@ -1,35 +1,54 @@
-import { useParams, Link } from "react-router-dom";
-import { mockOpportunities } from "@/lib/data";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useSaved } from "@/lib/saved-context";
+import { useAuth } from "@/lib/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, Bookmark, BookmarkCheck, Calendar, ExternalLink, MapPin, Share2,
-  CheckCircle2, ClipboardList, Gift, AlertCircle
+  CheckCircle2, ClipboardList, Gift, AlertCircle, Loader2
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function OpportunityDetail() {
   const { id } = useParams();
   const { toggleSave, isSaved } = useSaved();
-  const opp = mockOpportunities.find((o) => o.id === id);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const { data: opp, isLoading } = useQuery({
+    queryKey: ["opportunity", id],
+    queryFn: async () => {
+      const { data } = await supabase.from("opportunities").select("*").eq("id", id!).single();
+      return data;
+    },
+    enabled: !!id,
+  });
+
+  if (isLoading) {
+    return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  }
 
   if (!opp) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
           <h2 className="mb-2 font-display text-xl font-bold">Opportunity not found</h2>
-          <Link to="/opportunities">
-            <Button variant="outline">Back to opportunities</Button>
-          </Link>
+          <Link to="/opportunities"><Button variant="outline">Back to opportunities</Button></Link>
         </div>
       </div>
     );
   }
 
   const saved = isSaved(opp.id);
-  const days = Math.ceil((new Date(opp.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  const days = opp.deadline ? Math.ceil((new Date(opp.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
+
+  const handleSave = () => {
+    if (!user) { navigate("/auth"); return; }
+    toggleSave(opp.id);
+  };
 
   return (
     <div className="min-h-screen bg-background py-6">
@@ -39,23 +58,16 @@ export default function OpportunityDetail() {
         </Link>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          {/* Header card */}
           <div className="rounded-xl border bg-card p-6 md:p-8">
             <div className="flex flex-wrap gap-2 mb-4">
-              {opp.types.map((t) => (
+              {opp.opportunity_types.map((t) => (
                 <Badge key={t} variant="secondary">{t}</Badge>
               ))}
               <Badge
-                className={
-                  opp.fundingType === "Fully Funded"
-                    ? "bg-success/10 text-success border-success/20"
-                    : opp.fundingType === "Paid"
-                    ? "bg-info/10 text-info border-info/20"
-                    : "bg-warning/10 text-warning border-warning/20"
-                }
+                className={opp.funding_type === "Fully Funded" ? "bg-success/10 text-success border-success/20" : opp.funding_type === "Paid" ? "bg-info/10 text-info border-info/20" : "bg-warning/10 text-warning border-warning/20"}
                 variant="outline"
               >
-                {opp.fundingType}
+                {opp.funding_type}
               </Badge>
             </div>
 
@@ -64,44 +76,35 @@ export default function OpportunityDetail() {
 
             <div className="mb-6 flex flex-wrap gap-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1"><MapPin className="h-4 w-4" /> {opp.location}</span>
-              <span className={`flex items-center gap-1 ${days <= 14 ? "text-destructive font-semibold" : ""}`}>
-                <Calendar className="h-4 w-4" />
-                {days > 0 ? `${days} days left — ${new Date(opp.deadline).toLocaleDateString()}` : "Expired"}
-              </span>
+              {days !== null && (
+                <span className={`flex items-center gap-1 ${days <= 14 ? "text-destructive font-semibold" : ""}`}>
+                  <Calendar className="h-4 w-4" />
+                  {days > 0 ? `${days} days left — ${new Date(opp.deadline!).toLocaleDateString()}` : "Expired"}
+                </span>
+              )}
             </div>
 
-            {/* Action buttons */}
             <div className="flex flex-wrap gap-3">
-              <a href={opp.applicationUrl} target="_blank" rel="noopener noreferrer">
-                <Button className="gap-2">
-                  <ExternalLink className="h-4 w-4" /> Apply Now
-                </Button>
+              <a href={opp.application_url ?? "#"} target="_blank" rel="noopener noreferrer">
+                <Button className="gap-2"><ExternalLink className="h-4 w-4" /> Apply Now</Button>
               </a>
-              <Button variant="outline" className="gap-2" onClick={() => toggleSave(opp.id)}>
+              <Button variant="outline" className="gap-2" onClick={handleSave}>
                 {saved ? <BookmarkCheck className="h-4 w-4 text-primary" /> : <Bookmark className="h-4 w-4" />}
                 {saved ? "Saved" : "Save"}
               </Button>
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => {
-                  navigator.clipboard.writeText(window.location.href);
-                  toast.success("Link copied to clipboard!");
-                }}
-              >
+              <Button variant="outline" className="gap-2" onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success("Link copied!"); }}>
                 <Share2 className="h-4 w-4" /> Share
               </Button>
             </div>
           </div>
 
-          {/* Content sections */}
           <div className="mt-6 grid gap-6 md:grid-cols-3">
             <div className="md:col-span-2 space-y-6">
               <Section icon={<ClipboardList className="h-5 w-5 text-primary" />} title="Description">
                 <p className="text-sm leading-relaxed text-muted-foreground">{opp.description}</p>
               </Section>
 
-              {opp.benefits.length > 0 && (
+              {opp.benefits && opp.benefits.length > 0 && (
                 <Section icon={<Gift className="h-5 w-5 text-success" />} title="Benefits">
                   <ul className="space-y-2">
                     {opp.benefits.map((b, i) => (
@@ -113,7 +116,7 @@ export default function OpportunityDetail() {
                 </Section>
               )}
 
-              {opp.requirements.length > 0 && (
+              {opp.requirements && opp.requirements.length > 0 && (
                 <Section icon={<AlertCircle className="h-5 w-5 text-warning" />} title="Requirements">
                   <ul className="space-y-2">
                     {opp.requirements.map((r, i) => (
@@ -125,14 +128,12 @@ export default function OpportunityDetail() {
                 </Section>
               )}
 
-              {opp.applicationSteps.length > 0 && (
+              {opp.application_steps && opp.application_steps.length > 0 && (
                 <Section icon={<ClipboardList className="h-5 w-5 text-info" />} title="How to Apply">
                   <ol className="space-y-3">
-                    {opp.applicationSteps.map((s, i) => (
+                    {opp.application_steps.map((s, i) => (
                       <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info/10 text-xs font-semibold text-info">
-                          {i + 1}
-                        </span>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info/10 text-xs font-semibold text-info">{i + 1}</span>
                         {s}
                       </li>
                     ))}
@@ -141,17 +142,16 @@ export default function OpportunityDetail() {
               )}
             </div>
 
-            {/* Sidebar details */}
             <div className="space-y-4">
               <div className="rounded-xl border bg-card p-5">
                 <h3 className="mb-3 font-display text-sm font-semibold text-foreground">Details</h3>
                 <dl className="space-y-3 text-sm">
                   <Detail label="Country" value={opp.country} />
-                  <Detail label="Location" value={opp.location} />
+                  <Detail label="Location" value={opp.location ?? "—"} />
                   <Detail label="Eligibility" value={opp.eligibility.join(", ")} />
-                  <Detail label="Field of Study" value={opp.fieldOfStudy.join(", ")} />
-                  <Detail label="Funding" value={opp.fundingType} />
-                  <Detail label="Deadline" value={new Date(opp.deadline).toLocaleDateString()} />
+                  <Detail label="Field of Study" value={opp.field_of_study.join(", ")} />
+                  <Detail label="Funding" value={opp.funding_type} />
+                  {opp.deadline && <Detail label="Deadline" value={new Date(opp.deadline).toLocaleDateString()} />}
                 </dl>
               </div>
             </div>
@@ -165,20 +165,12 @@ export default function OpportunityDetail() {
 function Section({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-xl border bg-card p-5">
-      <div className="mb-3 flex items-center gap-2">
-        {icon}
-        <h3 className="font-display text-sm font-semibold text-foreground">{title}</h3>
-      </div>
+      <div className="mb-3 flex items-center gap-2">{icon}<h3 className="font-display text-sm font-semibold text-foreground">{title}</h3></div>
       {children}
     </div>
   );
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="font-medium text-foreground">{value}</dd>
-    </div>
-  );
+  return <div><dt className="text-xs text-muted-foreground">{label}</dt><dd className="font-medium text-foreground">{value}</dd></div>;
 }

@@ -1,4 +1,4 @@
-import { Share2, Link2, Twitter, Facebook, Linkedin, MessageCircle } from "lucide-react";
+import { Share2, Link2, Twitter, Facebook, Linkedin, MessageCircle, Mail } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
@@ -39,6 +39,12 @@ export function SharePopover({ url, title, triggerClassName }: SharePopoverProps
       icon: <MessageCircle className="h-4 w-4" />,
       href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
       color: "hover:text-[#25D366]",
+    },
+    {
+      label: "Email",
+      icon: <Mail className="h-4 w-4" />,
+      href: `mailto:?subject=${encodedTitle}&body=${encodedTitle}%0A%0A${encodedUrl}`,
+      color: "hover:text-primary",
     },
   ];
 

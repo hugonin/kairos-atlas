@@ -96,9 +96,11 @@ export default function OpportunityDetail() {
                 {saved ? <BookmarkCheck className="h-4 w-4 text-primary" /> : <Bookmark className="h-4 w-4" />}
                 {saved ? t("saved") : t("save")}
               </Button>
-              <Button variant="outline" className="gap-2" onClick={() => { navigator.clipboard.writeText(window.location.href); toast.success(t("linkCopied")); }}>
-                <Share2 className="h-4 w-4" /> {t("share")}
-              </Button>
+              <SharePopover
+                url={window.location.href}
+                title={opp.title}
+                triggerClassName="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 h-10 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground"
+              />
             </div>
           </div>
 

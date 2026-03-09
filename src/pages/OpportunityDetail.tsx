@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { SharePopover } from "@/components/SharePopover";
 import { motion } from "framer-motion";
-import { toast } from "sonner";
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { OpportunityCard } from "@/components/OpportunityCard";

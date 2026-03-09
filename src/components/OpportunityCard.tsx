@@ -49,13 +49,27 @@ export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Oppor
       transition={{ delay: index * 0.05, duration: 0.35 }}
     >
       <div className="card-elevated group relative rounded-xl border bg-card p-5">
-        <button
-          onClick={handleSave}
-          className="absolute right-4 top-4 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
-          aria-label={saved ? "Unsave" : "Save"}
-        >
-          {saved ? <BookmarkCheck className="h-5 w-5 text-primary" /> : <Bookmark className="h-5 w-5" />}
-        </button>
+        <div className="absolute right-4 top-4 flex gap-1">
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              const url = `${window.location.origin}${localPath(`/opportunities/${opportunity.id}`)}`;
+              navigator.clipboard.writeText(url);
+              toast.success(t("linkCopied"));
+            }}
+            className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
+            aria-label="Share"
+          >
+            <Share2 className="h-5 w-5" />
+          </button>
+          <button
+            onClick={handleSave}
+            className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
+            aria-label={saved ? "Unsave" : "Save"}
+          >
+            {saved ? <BookmarkCheck className="h-5 w-5 text-primary" /> : <Bookmark className="h-5 w-5" />}
+          </button>
+        </div>
 
         <Link to={localPath(`/opportunities/${opportunity.id}`)} className="block">
           <div className="mb-3 flex flex-wrap gap-1.5">

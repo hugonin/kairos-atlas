@@ -50,18 +50,10 @@ export function OpportunityCard({ opportunity, index = 0 }: { opportunity: Oppor
     >
       <div className="card-elevated group relative rounded-xl border bg-card p-5">
         <div className="absolute right-4 top-4 flex gap-1">
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              const url = `${window.location.origin}${localPath(`/opportunities/${opportunity.id}`)}`;
-              navigator.clipboard.writeText(url);
-              toast.success(t("linkCopied"));
-            }}
-            className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
-            aria-label="Share"
-          >
-            <Share2 className="h-5 w-5" />
-          </button>
+          <SharePopover
+            url={`${window.location.origin}${localPath(`/opportunities/${opportunity.id}`)}`}
+            title={opportunity.title}
+          />
           <button
             onClick={handleSave}
             className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"

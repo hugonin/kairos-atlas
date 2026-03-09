@@ -250,6 +250,8 @@ const translations = {
     confirmationSent: "Nous avons envoyé un lien de confirmation à",
     clickToActivate: "Cliquez sur le lien pour activer votre compte.",
     backToLogin: "Retour à la connexion",
+    continueWithGoogle: "Continuer avec Google",
+    orContinueWith: "ou continuer par email",
 
     // Footer
     footerTagline: "Vous connecter aux bonnes opportunités éducatives.",

@@ -109,6 +109,8 @@ const translations = {
     confirmationSent: "We've sent a confirmation link to",
     clickToActivate: "Click the link to activate your account.",
     backToLogin: "Back to login",
+    continueWithGoogle: "Continue with Google",
+    orContinueWith: "or continue with email",
 
     // Footer
     footerTagline: "Connecting you to the right educational opportunities.",
@@ -146,6 +148,8 @@ const translations = {
     aboutVisionTitle: "Our Vision",
     aboutVisionText: "We envision a world where geography, background, or resources never limit access to life-changing opportunities. By leveraging technology and community, we aim to become the most comprehensive and inclusive opportunity platform globally.",
     contactUs: "Contact Us",
+    shareVia: "Share via",
+    copyLink: "Copy link",
   },
   fr: {
     // Navbar
@@ -246,6 +250,8 @@ const translations = {
     confirmationSent: "Nous avons envoyé un lien de confirmation à",
     clickToActivate: "Cliquez sur le lien pour activer votre compte.",
     backToLogin: "Retour à la connexion",
+    continueWithGoogle: "Continuer avec Google",
+    orContinueWith: "ou continuer par email",
 
     // Footer
     footerTagline: "Vous connecter aux bonnes opportunités éducatives.",
@@ -283,6 +289,8 @@ const translations = {
     aboutVisionTitle: "Notre Vision",
     aboutVisionText: "Nous envisageons un monde où la géographie, l'origine ou les ressources ne limitent jamais l'accès aux opportunités qui changent la vie. En exploitant la technologie et la communauté, nous visons à devenir la plateforme d'opportunités la plus complète et inclusive au monde.",
     contactUs: "Nous Contacter",
+    shareVia: "Partager via",
+    copyLink: "Copier le lien",
   },
 } as const;
 

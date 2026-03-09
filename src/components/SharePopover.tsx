@@ -51,14 +51,17 @@ export function SharePopover({ url, title, triggerClassName }: SharePopoverProps
     <Popover>
       <PopoverTrigger asChild>
         <button
-          onClick={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
           className={triggerClassName ?? "rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"}
           aria-label={t("share")}
         >
           <Share2 className="h-5 w-5" />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-44 p-2" align="end" onClick={(e) => e.preventDefault()}>
+      <PopoverContent className="w-44 p-2" align="end" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
         <p className="mb-1.5 px-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("shareVia")}</p>
         {platforms.map((p) => (
           <a

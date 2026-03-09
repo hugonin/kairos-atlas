@@ -289,6 +289,8 @@ const translations = {
     aboutVisionTitle: "Notre Vision",
     aboutVisionText: "Nous envisageons un monde où la géographie, l'origine ou les ressources ne limitent jamais l'accès aux opportunités qui changent la vie. En exploitant la technologie et la communauté, nous visons à devenir la plateforme d'opportunités la plus complète et inclusive au monde.",
     contactUs: "Nous Contacter",
+    shareVia: "Partager via",
+    copyLink: "Copier le lien",
   },
 } as const;
 

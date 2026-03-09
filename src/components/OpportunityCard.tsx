@@ -1,11 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Calendar, MapPin, Bookmark, BookmarkCheck } from "lucide-react";
+import { Calendar, MapPin, Bookmark, BookmarkCheck, Share2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Database } from "@/integrations/supabase/types";
 import { useSaved } from "@/lib/saved-context";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 
 type Opportunity = Database["public"]["Tables"]["opportunities"]["Row"];
 

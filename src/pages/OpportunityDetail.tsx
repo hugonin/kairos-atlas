@@ -5,9 +5,10 @@ import { useI18n } from "@/lib/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  ArrowLeft, Bookmark, BookmarkCheck, Calendar, ExternalLink, MapPin, Share2,
+  ArrowLeft, Bookmark, BookmarkCheck, Calendar, ExternalLink, MapPin,
   CheckCircle2, ClipboardList, Gift, AlertCircle, Loader2
 } from "lucide-react";
+import { SharePopover } from "@/components/SharePopover";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";

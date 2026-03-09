@@ -52,7 +52,6 @@ export function SharePopover({ url, title, triggerClassName }: SharePopoverProps
       <PopoverTrigger asChild>
         <button
           onClick={(e) => {
-            e.preventDefault();
             e.stopPropagation();
           }}
           className={triggerClassName ?? "rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-primary"}

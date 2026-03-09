@@ -148,6 +148,8 @@ const translations = {
     aboutVisionTitle: "Our Vision",
     aboutVisionText: "We envision a world where geography, background, or resources never limit access to life-changing opportunities. By leveraging technology and community, we aim to become the most comprehensive and inclusive opportunity platform globally.",
     contactUs: "Contact Us",
+    shareVia: "Share via",
+    copyLink: "Copy link",
   },
   fr: {
     // Navbar

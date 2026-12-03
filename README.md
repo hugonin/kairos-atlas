@@ -1,73 +1,111 @@
-# Welcome to your Lovable project
+# Kairos Atlas
 
-## Project info
+Plateforme de découverte d'opportunités éducatives internationales : bourses, stages, compétitions, fellowships, programmes d'échange et plus, dans plus de 50 pays. Le site est bilingue (anglais / français).
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+- **Domaine de production :** https://kairosatlas.com
+- **Hébergement et backend :** Wix Headless (Wix-managed)
+- **Origine :** projet initialement généré avec Lovable (Lovable Cloud / Supabase), migré vers Wix en décembre 2026.
 
-## How can I edit this code?
+## Fonctionnalités
 
-There are several ways of editing your application.
+- Accueil avec opportunités mises en avant et dernières opportunités publiées
+- Catalogue filtrable : mot-clé, type, pays, profil, domaine d'études, financement ; tri par nouveauté, échéance ou popularité
+- Fiche détaillée par opportunité, avec opportunités liées et partage
+- Comptes membres : e-mail / mot de passe (avec reCAPTCHA) et connexion Google
+- Favoris personnels (« Saved »), visibles uniquement par leur propriétaire
+- Interface traduite EN / FR (routes préfixées `/en/...` et `/fr/...`)
+- Page « Matcher » (fonctionnalité à venir)
 
-**Use Lovable**
+## Stack technique
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+| Couche | Outils |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, React Router 6 |
+| UI | Tailwind CSS, shadcn/ui (Radix), Lucide, Framer Motion |
+| Données | TanStack Query, Wix Data (`@wix/data`) |
+| Authentification | Wix Members via `@wix/sdk` (OAuthStrategy), reCAPTCHA Enterprise |
+| Hébergement | Wix Headless, déployé avec la Wix CLI |
 
-Changes made via Lovable will be committed automatically to this repo.
+## Prérequis
 
-**Use your preferred IDE**
+- Node.js 24.22.1 ou plus récent
+- Un accès au projet Wix Headless « Kairos Atlas »
+- npm (le projet utilise `package-lock.json`)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Installation
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+git clone <url-du-depot>
+cd kairos-atlas
+npm install
 ```
 
-**Edit a file directly in GitHub**
+Créer un fichier `.env.local` à la racine (il n'est pas versionné) :
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```
+VITE_WIX_CLIENT_ID=<appId de wix.config.json>
+```
 
-**Use GitHub Codespaces**
+Le client ID est public : il identifie le client Headless et peut figurer dans le code du navigateur. Aucune clé API ne doit être placée dans ce fichier.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Scripts
 
-## What technologies are used for this project?
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement sur http://localhost:8080 |
+| `npm run build` | Build de production dans `dist/` |
+| `npm run preview` | Sert le build localement |
+| `npm run lint` | ESLint |
+| `npm run test` | Tests Vitest |
+| `npx wix preview` | Déploie le build sur une URL de prévisualisation Wix |
+| `npx wix release` | Met en production sur Wix |
 
-This project is built with:
+`wix preview` et `wix release` envoient le contenu de `dist/` sans compiler : lancer `npm run build` avant chaque déploiement.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Structure
 
-## How can I deploy this project?
+```
+src/
+├── App.tsx                 Routes (/:lang/*, /auth/callback)
+├── lib/
+│   ├── wix.ts              Client Wix (SDK, tokens, ID des collections)
+│   ├── opportunities.ts    Type Opportunity, mapper toOpportunity(), requêtes CMS
+│   ├── auth-context.tsx    Connexion e-mail, Google, inscription, déconnexion
+│   ├── saved-context.tsx   Favoris du membre
+│   ├── i18n.tsx            Traductions EN / FR et métadonnées SEO par route
+│   └── data.ts             Catégories, pays, domaines d'études
+├── pages/                  Index, Opportunities, OpportunityDetail, SavedOpportunities,
+│                           Auth, AuthCallback, About, OpportunityMatcher, NotFound
+└── components/             Navbar, Footer, OpportunityCard, FilterPanel, ui/ (shadcn)
+wix.config.json             Lien avec le projet Wix (appId, siteId, dossier de build)
+```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## Configuration Wix
 
-## Can I connect a custom domain to my Lovable project?
+### Collections CMS
 
-Yes, you can!
+| Collection (ID exact) | Contenu | Permissions |
+|---|---|---|
+| `Opportunities` | Les opportunités : `title`, `organization`, `description`, `country`, `location`, `deadline` (date), `fundingType`, `opportunityTypes` / `eligibility` / `fieldOfStudy` (tags), `benefits` / `requirements` / `applicationSteps` (listes), `applicationUrl`, `featured`, `popularity`, `publishedAt` | Lecture : tout le monde. Écriture : admin |
+| `SavedOpportunities` | Favoris : `opportunity` (référence vers `Opportunities`) | Création : membre. Lecture, modification, suppression : membre auteur |
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Le contenu se gère depuis le tableau de bord Wix (CMS). Les identifiants des collections et les clés des champs sont utilisés tels quels par le code : ne pas les renommer.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+### Authentification
+
+- **Adresses de retour autorisées** (Paramètres de Headless → Headless clients → Settings → *Allowed authorization redirect URIs*) : déclarer `/auth/callback` pour chaque environnement :
+  - `http://localhost:8080/auth/callback`
+  - `<URL de prévisualisation>/auth/callback`
+  - `https://kairosatlas.com/auth/callback`
+- **Google** : activé par le code (`idp: "google"`), aucun réglage supplémentaire dans le tableau de bord.
+- **reCAPTCHA** : réglé dans Paramètres des membres du site → Sécurité d'inscription et de connexion. Le formulaire envoie un jeton invisible et affiche la case à cocher si Wix l'exige.
+
+## Déploiement
+
+```bash
+npm run build
+npx wix preview   # vérification sur l'URL de prévisualisation
+npx wix release   # mise en production
+```
+
+Après chaque nouveau domaine ou URL de prévisualisation, l'ajouter aux adresses de retour autorisées, sinon la connexion Google échoue.

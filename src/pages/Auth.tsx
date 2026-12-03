@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import ReCAPTCHA from "react-google-recaptcha-enterprise";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
@@ -7,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
 import { Mail, Lock, User, ArrowRight, Loader2 } from "lucide-react";
-import { lovable } from "@/integrations/lovable";
 
 export default function Auth() {
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -18,23 +18,47 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [signupSuccess, setSignupSuccess] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, signInWithGoogle, captchaSiteKey, captchaVisibleSiteKey } = useAuth();
+  const captchaRef = useRef<ReCAPTCHA>(null);
+  const visibleCaptchaRef = useRef<ReCAPTCHA>(null);
+  const [showVisibleCaptcha, setShowVisibleCaptcha] = useState(false);
+  const [visibleToken, setVisibleToken] = useState<string | null>(null);
   const { t, localPath } = useI18n();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (showVisibleCaptcha && !visibleToken) {
+      setError("Please confirm you're not a robot.");
+      return;
+    }
     setLoading(true);
 
-    if (mode === "login") {
-      const { error } = await signIn(email, password);
-      if (error) setError(error.message);
-      else navigate(localPath("/"));
+    let captchaToken: string | null = null;
+    try {
+      captchaToken = (await captchaRef.current?.executeAsync()) ?? null;
+    } catch {
+      captchaToken = null;
+    } finally {
+      captchaRef.current?.reset();
+    }
+
+    const captcha = { invisible: captchaToken, visible: visibleToken };
+    const { error, captchaRequired } =
+      mode === "login" ? await signIn(email, password, captcha) : await signUp(email, password, name, captcha);
+
+    // A visible token is single-use: clear it after each attempt.
+    if (visibleToken) {
+      visibleCaptchaRef.current?.reset();
+      setVisibleToken(null);
+    }
+
+    if (error) {
+      setError(error.message);
+      if (captchaRequired) setShowVisibleCaptcha(true);
     } else {
-      const { error } = await signUp(email, password, name);
-      if (error) setError(error.message);
-      else setSignupSuccess(true);
+      navigate(localPath("/"));
     }
     setLoading(false);
   };
@@ -42,9 +66,7 @@ export default function Auth() {
   const handleGoogleLogin = async () => {
     setGoogleLoading(true);
     setError("");
-    const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
+    const { error } = await signInWithGoogle(localPath("/"));
     if (error) {
       setError(error.message || "Google sign-in failed");
       setGoogleLoading(false);
@@ -143,6 +165,14 @@ export default function Auth() {
                 <Input type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="pl-9" required minLength={6} />
               </div>
             </div>
+
+            <ReCAPTCHA size="invisible" ref={captchaRef} sitekey={captchaSiteKey} badge="bottomright" />
+
+            {showVisibleCaptcha && (
+              <div className="flex justify-center">
+                <ReCAPTCHA ref={visibleCaptchaRef} sitekey={captchaVisibleSiteKey} onChange={setVisibleToken} />
+              </div>
+            )}
 
             {error && <p className="text-sm text-destructive">{error}</p>}
 

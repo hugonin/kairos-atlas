@@ -1,12 +1,12 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OpportunityCard } from "@/components/OpportunityCard";
 import { FilterPanel, emptyFilters, type Filters } from "@/components/FilterPanel";
 import { Search, SlidersHorizontal, X, Loader2 } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
+import { fetchAllOpportunities } from "@/lib/opportunities";
 import { useI18n } from "@/lib/i18n";
 
 type SortOption = "newest" | "deadline" | "popular";
@@ -14,7 +14,6 @@ type SortOption = "newest" | "deadline" | "popular";
 export default function Opportunities() {
   const [searchParams] = useSearchParams();
   const { t } = useI18n();
-  const queryClient = useQueryClient();
   const initialType = searchParams.get("type");
   const initialCountry = searchParams.get("country");
   const initialEligibility = searchParams.get("eligibility");
@@ -33,29 +32,8 @@ export default function Opportunities() {
 
   const { data: allOpportunities = [], isLoading } = useQuery({
     queryKey: ["opportunities"],
-    queryFn: async () => {
-      const { data } = await supabase.from("opportunities").select("*");
-      return data ?? [];
-    },
+    queryFn: fetchAllOpportunities,
   });
-
-  // Realtime subscription — invalidates query whenever a row is inserted, updated or deleted
-  useEffect(() => {
-    const channel = supabase
-      .channel("opportunities-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "opportunities" },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ["opportunities"] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
 
   const results = useMemo(() => {
     let items = [...allOpportunities];

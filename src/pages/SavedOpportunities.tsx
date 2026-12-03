@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Bookmark, ArrowRight, Loader2, LogIn } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchOpportunitiesByIds } from "@/lib/opportunities";
 
 export default function SavedOpportunities() {
   const { savedIds, loading: savedLoading } = useSaved();
@@ -15,11 +15,7 @@ export default function SavedOpportunities() {
 
   const { data: opportunities = [], isLoading } = useQuery({
     queryKey: ["opportunities", "saved", Array.from(savedIds)],
-    queryFn: async () => {
-      if (savedIds.size === 0) return [];
-      const { data } = await supabase.from("opportunities").select("*").in("id", Array.from(savedIds));
-      return data ?? [];
-    },
+    queryFn: () => fetchOpportunitiesByIds(Array.from(savedIds)),
     enabled: !!user && !savedLoading,
   });
 

@@ -15,6 +15,7 @@ import OpportunityDetail from "./pages/OpportunityDetail";
 import SavedOpportunities from "./pages/SavedOpportunities";
 import OpportunityMatcher from "./pages/OpportunityMatcher";
 import Auth from "./pages/Auth";
+import AuthCallback from "./pages/AuthCallback";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
@@ -50,6 +51,7 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Navigate to="/en" replace />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/:lang/*" element={<AppRoutes />} />
             </Routes>
           </BrowserRouter>

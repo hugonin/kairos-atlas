@@ -1,14 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Calendar, MapPin, Bookmark, BookmarkCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import type { Database } from "@/integrations/supabase/types";
+import type { Opportunity } from "@/lib/opportunities";
 import { useSaved } from "@/lib/saved-context";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
 import { motion } from "framer-motion";
 import { SharePopover } from "@/components/SharePopover";
-
-type Opportunity = Database["public"]["Tables"]["opportunities"]["Row"];
 
 function daysUntil(deadline: string | null) {
   if (!deadline) return null;

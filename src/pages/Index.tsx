@@ -7,7 +7,7 @@ import { CATEGORIES, COUNTRIES } from "@/lib/data";
 import { ArrowRight, Search, Sparkles, Globe } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchFeaturedOpportunities, fetchLatestOpportunities } from "@/lib/opportunities";
 import { useI18n } from "@/lib/i18n";
 
 function HeroFilters() {
@@ -84,18 +84,12 @@ export default function Index() {
 
   const { data: featured = [] } = useQuery({
     queryKey: ["opportunities", "featured"],
-    queryFn: async () => {
-      const { data } = await supabase.from("opportunities").select("*").eq("featured", true).limit(6);
-      return data ?? [];
-    },
+    queryFn: () => fetchFeaturedOpportunities(6),
   });
 
   const { data: latest = [] } = useQuery({
     queryKey: ["opportunities", "latest"],
-    queryFn: async () => {
-      const { data } = await supabase.from("opportunities").select("*").order("created_at", { ascending: false }).limit(4);
-      return data ?? [];
-    },
+    queryFn: () => fetchLatestOpportunities(4),
   });
 
   return (

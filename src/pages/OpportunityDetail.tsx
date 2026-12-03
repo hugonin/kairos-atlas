@@ -12,7 +12,7 @@ import { SharePopover } from "@/components/SharePopover";
 import { motion } from "framer-motion";
 
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchOpportunity, fetchRelatedOpportunities, type Opportunity } from "@/lib/opportunities";
 import { OpportunityCard } from "@/components/OpportunityCard";
 
 export default function OpportunityDetail() {
@@ -24,10 +24,7 @@ export default function OpportunityDetail() {
 
   const { data: opp, isLoading } = useQuery({
     queryKey: ["opportunity", id],
-    queryFn: async () => {
-      const { data } = await supabase.from("opportunities").select("*").eq("id", id!).single();
-      return data;
-    },
+    queryFn: () => fetchOpportunity(id!),
     enabled: !!id,
   });
 
@@ -159,31 +156,12 @@ export default function OpportunityDetail() {
   );
 }
 
-function RelatedOpportunities({ opp }: { opp: any }) {
+function RelatedOpportunities({ opp }: { opp: Opportunity }) {
   const { t } = useI18n();
 
   const { data: related = [] } = useQuery({
     queryKey: ["related-opportunities", opp.id],
-    queryFn: async () => {
-      // Fetch candidates by country or funding type
-      const { data: candidates } = await supabase
-        .from("opportunities")
-        .select("*")
-        .neq("id", opp.id)
-        .or(`country.eq.${opp.country},funding_type.eq.${opp.funding_type}`)
-        .limit(20);
-
-      if (!candidates || candidates.length === 0) return [];
-
-      // Score by field_of_study overlap, then sort
-      const oppFields = new Set(opp.field_of_study ?? []);
-      const scored = candidates.map((c) => {
-        const overlap = (c.field_of_study ?? []).filter((f: string) => oppFields.has(f)).length;
-        return { ...c, _score: overlap };
-      });
-      scored.sort((a, b) => b._score - a._score);
-      return scored.slice(0, 3);
-    },
+    queryFn: () => fetchRelatedOpportunities(opp, 3),
   });
 
   if (related.length === 0) return null;

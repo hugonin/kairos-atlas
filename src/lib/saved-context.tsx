@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from "react";
+import { wix, COLLECTIONS } from "@/lib/wix";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 
@@ -12,29 +12,54 @@ interface SavedContextType {
 
 const SavedContext = createContext<SavedContextType | null>(null);
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function referencedId(value: any): string | null {
+  if (!value) return null;
+  if (typeof value === "string") return value;
+  return value._id ?? null;
+}
+
 export function SavedProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
+  // opportunity id -> SavedOpportunities item id (needed to remove a favourite)
+  const savedItemIds = useRef<Map<string, string>>(new Map());
 
-  // Load saved from DB when user logs in
+  // Load the member's favourites. Collection permissions only return the member's own items.
   useEffect(() => {
     if (!user) {
       setSavedIds(new Set());
+      savedItemIds.current = new Map();
       return;
     }
 
+    let cancelled = false;
     setLoading(true);
-    supabase
-      .from("saved_opportunities")
-      .select("opportunity_id")
-      .eq("user_id", user.id)
-      .then(({ data, error }) => {
-        if (!error && data) {
-          setSavedIds(new Set(data.map((d) => d.opportunity_id)));
+    wix.items
+      .query(COLLECTIONS.saved)
+      .limit(1000)
+      .find()
+      .then((res) => {
+        if (cancelled) return;
+        const map = new Map<string, string>();
+        for (const item of res.items) {
+          const oppId = referencedId(item.opportunity);
+          if (oppId && item._id) map.set(oppId, item._id);
         }
-        setLoading(false);
+        savedItemIds.current = map;
+        setSavedIds(new Set(map.keys()));
+      })
+      .catch(() => {
+        if (!cancelled) toast.error("Failed to load saved opportunities");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   const toggleSave = useCallback(
@@ -55,21 +80,19 @@ export function SavedProvider({ children }: { children: ReactNode }) {
       });
 
       if (currentlySaved) {
-        const { error } = await supabase
-          .from("saved_opportunities")
-          .delete()
-          .eq("user_id", user.id)
-          .eq("opportunity_id", id);
-        if (error) {
-          // Revert
+        const itemId = savedItemIds.current.get(id);
+        try {
+          if (itemId) await wix.items.remove(COLLECTIONS.saved, itemId);
+          savedItemIds.current.delete(id);
+        } catch {
           setSavedIds((prev) => new Set([...prev, id]));
           toast.error("Failed to unsave");
         }
       } else {
-        const { error } = await supabase
-          .from("saved_opportunities")
-          .insert({ user_id: user.id, opportunity_id: id });
-        if (error) {
+        try {
+          const inserted = await wix.items.insert(COLLECTIONS.saved, { title: id, opportunity: id });
+          if (inserted?._id) savedItemIds.current.set(id, inserted._id);
+        } catch {
           setSavedIds((prev) => {
             const next = new Set(prev);
             next.delete(id);

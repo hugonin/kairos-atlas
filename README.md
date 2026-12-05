@@ -2,7 +2,7 @@
 
 Plateforme de découverte d'opportunités éducatives internationales : bourses, stages, compétitions, fellowships, programmes d'échange et plus, dans plus de 50 pays. Le site est bilingue (anglais / français).
 
-- **Domaine de production :** https://kairosatlas.com
+- **Domaine de production :** https://kairosatlas.org
 - **Hébergement et backend :** Wix Headless (Wix-managed)
 - **Origine :** projet initialement généré avec Lovable (Lovable Cloud / Supabase), migré vers Wix en décembre 2026.
 

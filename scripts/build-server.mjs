@@ -7,7 +7,8 @@
  * can be opened directly or reloaded, including opportunities added to the CMS
  * after the last build.
  *
- * Output: dist/server/index.js (Cloudflare Workers module format).
+ * Output: dist/server/entry.mjs, exporting default { fetch(request, env) },
+ * the entry name and shape used by Wix's own server adapters.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -30,8 +31,10 @@ export default {
 
     // Files (JS, CSS, images...) are static assets: never answer them with HTML.
     if (hasFileExtension(url.pathname)) {
+      // The host serves existing files before calling this worker, so a file request
+      // that reaches it does not exist.
       if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") return env.ASSETS.fetch(request);
-      return fetch(request);
+      return new Response("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
     }
 
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -51,5 +54,5 @@ export default {
 `;
 
 await mkdir(join(root, "dist/server"), { recursive: true });
-await writeFile(join(root, "dist/server/index.js"), worker);
-console.log(`[build-server] dist/server/index.js written (app shell ${html.length} bytes)`);
+await writeFile(join(root, "dist/server/entry.mjs"), worker);
+console.log(`[build-server] dist/server/entry.mjs written (app shell ${html.length} bytes)`);

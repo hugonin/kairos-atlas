@@ -33,8 +33,8 @@ jobs:
       - name: Check build output
         run: |
           test -f dist/client/index.html
-          test -f dist/server/index.js
-          node --check dist/server/index.js
+          test -f dist/server/entry.mjs
+          node --check dist/server/entry.mjs
           echo "Client files: $(find dist/client -type f | wc -l)"
 
       - name: Log in to Wix

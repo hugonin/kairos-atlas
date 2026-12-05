@@ -79,7 +79,7 @@ src/
 ├── pages/                  Index, Opportunities, OpportunityDetail, SavedOpportunities,
 │                           Auth, AuthCallback, About, OpportunityMatcher, NotFound
 └── components/             Navbar, Footer, OpportunityCard, FilterPanel, ui/ (shadcn)
-scripts/build-server.mjs    Génère le serveur de repli (dist/server/index.js)
+scripts/build-server.mjs    Génère le serveur de repli (dist/server/entry.mjs)
 .github/workflows/deploy.yml Déploiement automatique (push sur main, chaque nuit, manuel)
 wix.config.json             Lien avec le projet Wix (appId, siteId, dossiers client et serveur)
 ```

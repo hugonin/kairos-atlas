@@ -53,14 +53,16 @@ Le client ID est public : il identifie le client Headless et peut figurer dans l
 | Commande | Rôle |
 |---|---|
 | `npm run dev` | Serveur de développement sur http://localhost:8080 |
-| `npm run build` | Build de production dans `dist/` |
+| `npm run build` | Build de production : site dans `dist/client`, serveur de repli dans `dist/server` |
 | `npm run preview` | Sert le build localement |
 | `npm run lint` | ESLint |
 | `npm run test` | Tests Vitest |
 | `npx wix preview` | Déploie le build sur une URL de prévisualisation Wix |
 | `npx wix release` | Met en production sur Wix |
 
-`wix preview` et `wix release` envoient le contenu de `dist/` sans compiler : lancer `npm run build` avant chaque déploiement.
+`wix preview` et `wix release` envoient le contenu de `dist/client` et `dist/server` sans compiler : lancer `npm run build` avant chaque déploiement.
+
+L'hébergement Wix ne sert un fichier que sous son nom exact. Le petit serveur généré par `scripts/build-server.mjs` (format Cloudflare Workers) renvoie l'application pour toute adresse sans extension (`/en/opportunities/<id>`, `/auth/callback`…), ce qui permet d'ouvrir ou de recharger n'importe quelle page.
 
 ## Structure
 
@@ -77,7 +79,9 @@ src/
 ├── pages/                  Index, Opportunities, OpportunityDetail, SavedOpportunities,
 │                           Auth, AuthCallback, About, OpportunityMatcher, NotFound
 └── components/             Navbar, Footer, OpportunityCard, FilterPanel, ui/ (shadcn)
-wix.config.json             Lien avec le projet Wix (appId, siteId, dossier de build)
+scripts/build-server.mjs    Génère le serveur de repli (dist/server/index.js)
+.github/workflows/deploy.yml Déploiement automatique (push sur main, chaque nuit, manuel)
+wix.config.json             Lien avec le projet Wix (appId, siteId, dossiers client et serveur)
 ```
 
 ## Configuration Wix

@@ -25,17 +25,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build (Vite + route files)
+      - name: Build (Vite + SPA fallback worker)
         run: npm run build
         env:
           VITE_WIX_CLIENT_ID: ${{ vars.VITE_WIX_CLIENT_ID }}
 
       - name: Check build output
         run: |
-          test -f dist/index.html
-          test -f dist/en/opportunities/index.html
-          test -f dist/auth/callback/index.html
-          echo "HTML files: $(find dist -name '*.html' | wc -l)"
+          test -f dist/client/index.html
+          test -f dist/server/index.js
+          node --check dist/server/index.js
+          echo "Client files: $(find dist/client -type f | wc -l)"
 
       - name: Log in to Wix
         run: npx --yes @wix/cli login --api-key "$WIX_API_KEY"

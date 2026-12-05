@@ -11,6 +11,10 @@ export default defineConfig({
       overlay: false,
     },
   },
+  build: {
+    outDir: "dist/client",
+    emptyOutDir: true,
+  },
   plugins: [react()],
   resolve: {
     alias: {
